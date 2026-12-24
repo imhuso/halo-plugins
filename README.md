@@ -25,6 +25,8 @@
 
 在 Halo 中搜索「插件」打开插件中心，在「浏览」页点「安装」。
 
+<img src="docs/images/plugin-browse.png" width="720" alt="插件中心的「浏览」页">
+
 也可以从 [Releases](https://github.com/imhuso/halo-plugins/releases/latest) 下载 `.halo` 文件拖进搜索面板，或从源码打包：
 
 ```sh
