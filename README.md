@@ -46,7 +46,7 @@ make check   # 需要 Node.js 22 与 Swift 工具链
 
 在 Halo 的开发者中心添加单个插件目录即可直接加载源码。`clipboard-history` 与 `taskbar` 的 `dist/` 需要入库，修改源码后请一并提交构建结果。
 
-发布：改动过的插件先提高 `plugin.json` 的 `version`，否则已安装的用户看不到更新；再推送 `vX.Y.Z` 标签，CI 会打包两个仓库的官方插件并更新「浏览」页的目录。
+发布：改动过的插件先提高 `plugin.json` 的 `version`，内容变了但版本没变时 CI 会拒绝发布；用到新版 Halo 的能力时，同时声明 `minHaloVersion`。再推送 `vX.Y.Z` 标签，CI 会打包两个仓库的官方插件并更新「浏览」页的目录。
 
 插件协议与 SDK 见 [Halo 文档](https://github.com/imhuso/halo/tree/main/docs)，提交规范见 [贡献指南](https://github.com/imhuso/halo/blob/main/CONTRIBUTING.md)。
 

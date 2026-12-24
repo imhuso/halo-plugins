@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { sourceHash, versionProblem } from "./versions.mjs";
 
 const [tag, haloBinary, outputArg] = process.argv.slice(2);
 if (!tag || !haloBinary || !outputArg) {
@@ -27,39 +28,64 @@ const examples = new Set(["web-hello"]);
 rmSync(output, { recursive: true, force: true });
 mkdirSync(output, { recursive: true });
 
-const plugins = [];
-for (const source of sources) {
-  for (const folder of readdirSync(source.directory).sort()) {
+const candidates = sources.flatMap((source) =>
+  readdirSync(source.directory).sort().flatMap((folder) => {
     const directory = join(source.directory, folder);
-    if (examples.has(folder) || !existsSync(join(directory, "plugin.json"))) continue;
-
-    const manifest = JSON.parse(readFileSync(join(directory, "plugin.json"), "utf8"));
-    if (!/^\d+\.\d+\.\d+$/.test(manifest.version ?? "")) {
-      throw new Error(`${folder}: version 必须是 x.y.z`);
-    }
-    if (existsSync(join(directory, "package-lock.json"))) {
-      execFileSync("npm", ["ci", "--no-audit", "--no-fund"], { cwd: directory, stdio: "inherit" });
-    }
-    const file = `${manifest.name}-${manifest.version}.halo`;
-    execFileSync(resolve(haloBinary), ["plugin", "pack", directory, "-o", join(output, file)], { stdio: "inherit" });
-
-    const data = readFileSync(join(output, file));
-    plugins.push({
-      name: manifest.name,
-      displayName: manifest.displayName ?? manifest.name,
-      version: manifest.version,
-      description: manifest.description ?? "",
-      command: manifest.command,
-      permissions: manifest.permissions ?? [],
+    if (examples.has(folder) || !existsSync(join(directory, "plugin.json"))) return [];
+    return [{
+      folder,
+      directory,
       homepage: `${source.homepage}/${folder}`,
-      package: {
-        url: `${releaseURL}/${file}`,
-        size: data.length,
-        sha256: createHash("sha256").update(data).digest("hex"),
-      },
-    });
+      manifest: JSON.parse(readFileSync(join(directory, "plugin.json"), "utf8")),
+      hash: sourceHash(directory),
+    }];
+  }),
+);
+
+// 打包前先核对全部插件，一次列出所有问题
+const published = new Map((await publishedPlugins()).map((plugin) => [plugin.name, plugin]));
+const problems = candidates.flatMap(({ folder, manifest, hash }) => {
+  const problem = versionProblem(manifest, hash, published.get(manifest.name));
+  return problem ? [`${folder}: ${problem}`] : [];
+});
+if (problems.length > 0) {
+  console.error(`不能发布：\n${problems.join("\n")}`);
+  process.exit(1);
+}
+
+const plugins = [];
+for (const { directory, homepage, manifest, hash } of candidates) {
+  if (existsSync(join(directory, "package-lock.json"))) {
+    execFileSync("npm", ["ci", "--no-audit", "--no-fund"], { cwd: directory, stdio: "inherit" });
   }
+  const file = `${manifest.name}-${manifest.version}.halo`;
+  execFileSync(resolve(haloBinary), ["plugin", "pack", directory, "-o", join(output, file)], { stdio: "inherit" });
+
+  const data = readFileSync(join(output, file));
+  plugins.push({
+    name: manifest.name,
+    displayName: manifest.displayName ?? manifest.name,
+    version: manifest.version,
+    description: manifest.description ?? "",
+    command: manifest.command,
+    permissions: manifest.permissions ?? [],
+    homepage,
+    minHaloVersion: manifest.minHaloVersion,
+    sourceHash: hash,
+    package: {
+      url: `${releaseURL}/${file}`,
+      size: data.length,
+      sha256: createHash("sha256").update(data).digest("hex"),
+    },
+  });
 }
 
 writeFileSync(join(output, "catalog.json"), `${JSON.stringify({ formatVersion: 1, plugins }, null, 2)}\n`);
 console.log(`已打包 ${plugins.length} 个插件：${output}`);
+
+async function publishedPlugins() {
+  const response = await fetch("https://github.com/imhuso/halo-plugins/releases/latest/download/catalog.json");
+  if (response.status === 404) return [];
+  if (!response.ok) throw new Error(`读取已发布的插件目录失败：HTTP ${response.status}`);
+  return (await response.json()).plugins;
+}
