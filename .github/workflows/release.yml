@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+
+jobs:
+  plugins:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      # 提供 SDK、打包命令和主仓库中的官方插件。
+      - uses: actions/checkout@v7
+        with:
+          repository: imhuso/halo
+          path: .halo
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - run: make check
+
+      - name: Build Halo CLI
+        working-directory: .halo/app
+        run: swift build
+
+      - name: Package plugins
+        run: node scripts/package.mjs "$GITHUB_REF_NAME" .halo/app/.build/debug/Halo dist-release
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist-release/* \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            --title "Halo 插件 ${GITHUB_REF_NAME#v}" \
+            --notes "在 Halo 插件中心的「浏览」页直接安装，或下载 .halo 文件拖进搜索面板。"

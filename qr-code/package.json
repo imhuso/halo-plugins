@@ -2,6 +2,6 @@
   "name": "halo-qr-code",
   "private": true,
   "scripts": {
-    "build": "mkdir -p bin && swiftc -O src/main.swift -o bin/qr-code"
+    "build": "mkdir -p bin && swiftc -O -target $(uname -m)-apple-macos14.0 src/main.swift -o bin/qr-code"
   }
 }

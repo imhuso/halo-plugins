@@ -23,7 +23,9 @@
 
 ## 安装
 
-先安装 Halo，再打包需要的插件，把生成的 `.halo` 文件拖进搜索面板：
+在 Halo 中搜索「插件」打开插件中心，在「浏览」页点「安装」。
+
+也可以从 [Releases](https://github.com/imhuso/halo-plugins/releases/latest) 下载 `.halo` 文件拖进搜索面板，或从源码打包：
 
 ```sh
 cd clipboard-history && npm ci && cd -   # 没有 package-lock.json 的插件跳过这一步
@@ -43,6 +45,8 @@ make check   # 需要 Node.js 22 与 Swift 工具链
 ```
 
 在 Halo 的开发者中心添加单个插件目录即可直接加载源码。`clipboard-history` 与 `taskbar` 的 `dist/` 需要入库，修改源码后请一并提交构建结果。
+
+发布：改动过的插件先提高 `plugin.json` 的 `version`，否则已安装的用户看不到更新；再推送 `vX.Y.Z` 标签，CI 会打包两个仓库的官方插件并更新「浏览」页的目录。
 
 插件协议与 SDK 见 [Halo 文档](https://github.com/imhuso/halo/tree/main/docs)，提交规范见 [贡献指南](https://github.com/imhuso/halo/blob/main/CONTRIBUTING.md)。
 
