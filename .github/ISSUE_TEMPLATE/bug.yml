@@ -1,0 +1,36 @@
+name: 插件问题 / Plugin bug
+description: 官方插件的功能异常
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        安全漏洞请走[私密报告](https://github.com/imhuso/halo/security/advisories/new)，不要在这里公开。
+        English is welcome.
+  - type: input
+    id: plugin
+    attributes:
+      label: 插件与版本 / Plugin and version
+      description: 见插件中心「已安装」页
+      placeholder: 翻译 1.0.5
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题与复现步骤 / What happened
+      description: 做了什么、期望什么、实际发生了什么
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Halo 与 macOS 版本 / Halo and macOS versions
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志 / Logs
+      description: 位于 ~/Library/Logs/Halo/halo.log，只贴问题发生前后的部分，并先删去个人信息
+      render: text
