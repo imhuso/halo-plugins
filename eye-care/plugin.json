@@ -1,0 +1,122 @@
+{
+  "name": "com.imhuso.halo.eye-care",
+  "displayName": "护眼提示",
+  "version": "1.0.0",
+  "description": "定时提醒休息，全屏覆盖倒计时，状态栏可暂停/跳过",
+  "author": "Halo",
+  "command": "ruby",
+  "args": [
+    "main.rb"
+  ],
+  "placeholder": "查看护眼状态与操作，输入文字可过滤",
+  "permissions": [
+    "notifications",
+    "status",
+    "overlay",
+    "banner",
+    "hotkeys",
+    "system"
+  ],
+  "config": [
+    {
+      "key": "workMinutes",
+      "type": "number",
+      "label": "工作时长（分钟）",
+      "description": "每专注这么久提醒一次休息",
+      "default": 20,
+      "min": 1,
+      "max": 180
+    },
+    {
+      "key": "restSeconds",
+      "type": "number",
+      "label": "休息时长（秒）",
+      "default": 20,
+      "min": 5,
+      "max": 600,
+      "step": 5
+    },
+    {
+      "key": "preRestSeconds",
+      "type": "number",
+      "label": "提前预告（秒）",
+      "description": "休息前多少秒先弹一次预告",
+      "default": 60,
+      "min": 5,
+      "max": 600,
+      "step": 5
+    },
+    {
+      "key": "idlePauseSeconds",
+      "type": "number",
+      "label": "离开自动暂停（秒）",
+      "description": "无操作超过这么久就暂停计时",
+      "default": 120,
+      "min": 30,
+      "max": 3600,
+      "step": 10
+    },
+    {
+      "key": "activeResumeSeconds",
+      "type": "number",
+      "label": "回来后恢复（秒）",
+      "description": "检测到重新操作这么久后恢复计时",
+      "default": 5,
+      "min": 1,
+      "max": 60,
+      "step": 1
+    },
+    {
+      "key": "autoStart",
+      "type": "boolean",
+      "label": "启动即开始计时",
+      "default": true
+    },
+    {
+      "key": "togglePauseHotkey",
+      "type": "hotkey",
+      "label": "暂停/恢复热键",
+      "default": "option+command+e"
+    },
+    {
+      "key": "restNowHotkey",
+      "type": "hotkey",
+      "label": "立即休息热键",
+      "default": "option+command+r"
+    },
+    {
+      "key": "skipHotkey",
+      "type": "hotkey",
+      "label": "跳过休息热键",
+      "default": "option+command+s"
+    }
+  ],
+  "capabilities": {
+    "actions": [
+      {
+        "name": "run",
+        "title": "控制护眼提示",
+        "handler": "run"
+      }
+    ],
+    "providers": [
+      {
+        "name": "query",
+        "title": "护眼提示搜索",
+        "type": "search",
+        "keywords": [
+          "eye",
+          "eyecare",
+          "护眼"
+        ],
+        "handler": "query"
+      }
+    ],
+    "background": [
+      {
+        "name": "main",
+        "title": "护眼计时"
+      }
+    ]
+  }
+}

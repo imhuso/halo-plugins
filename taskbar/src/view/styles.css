@@ -1,0 +1,321 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 任务栏样式。底：宿主按 backdrop 上报区域画原生玻璃 + hairline 描边（网页本身全透明，不画底 / 描边 / 阴影）；
+ * 宿主不支持时 body.css-glass 退回 CSS 半透明底。尺寸由 App 按栏厚写入 --h 等变量；时长缓动来自 motion.ts 的 --m-*。
+ * 方向：html[data-edge="bottom|left|right"]；主轴位移一律走 transform，玻璃元素自身从不做 transform（与原生几何逐帧一致）。 */
+:root {
+  color-scheme: dark light;
+  --ui-font: ui-rounded, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --menu-font: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --m-slide-ms: 300ms; --m-slide-ease: cubic-bezier(0.25, 0.9, 0.3, 1);
+  --m-enter-ms: 260ms; --m-enter-ease: cubic-bezier(0.32, 1.2, 0.6, 1);
+  --m-exit-ms: 180ms; --m-exit-ease: cubic-bezier(0.4, 0, 1, 1);
+  --m-hover-ms: 120ms; --m-hover-ease: cubic-bezier(0.2, 0, 0, 1); --m-hover-scale: 1.04;
+  --m-press-ms: 80ms; --m-press-ease: cubic-bezier(0.4, 0, 1, 1); --m-press-scale: 0.93;
+  --m-release-ms: 220ms; --m-release-ease: cubic-bezier(0.32, 1.2, 0.6, 1);
+  --m-dot-ms: 180ms; --m-dot-ease: cubic-bezier(0.32, 1.2, 0.6, 1);
+  --m-float-ms: 200ms; --m-floatOut-ms: 160ms;
+  --m-dropHot-ms: 160ms; --m-dropHot-ease: cubic-bezier(0.32, 1.2, 0.6, 1); --m-drop-scale: 1.14;
+  --m-gulp-ms: 280ms; --m-gulp-ease: cubic-bezier(0.32, 1.2, 0.6, 1);
+  --m-swap-ms: 220ms; --m-swap-ease: cubic-bezier(0.2, 0, 0, 1);
+  --m-bounce-ms: 640ms; --bounce-rise: 14.4px;
+
+  --h: 54px; --bottom-gap: 6px; --radius: 16px;
+  --chip-w: 40px; --pill-h: 34px; --pill-pad: 10px; --pill-icon: 22px; --pill-gap: 6px; --pill-radius: 10px;
+  --inset: 4px; --font: 12px; --dot: 4px; --dot-pad: 4px; --divider-h: 20px; --capsule-w: 54px; --capsule-gap: 8px;
+  --pad: 8px; --gap: 2px;
+
+  --label: var(--halo-text);
+  --label-away: color-mix(in srgb, var(--halo-text) 62%, transparent);
+  --pill-fill: color-mix(in srgb, var(--halo-text) 7%, transparent);
+  --pill-fill-hover: color-mix(in srgb, var(--halo-text) 12%, transparent);
+  --pill-rim: var(--halo-line);
+  --pill-rim-hover: color-mix(in srgb, var(--halo-text) 22%, transparent);
+  --pill-rim-bottom: var(--halo-line);
+  --dot-color: var(--halo-accent);
+  --divider: var(--halo-line);
+  --glyph: color-mix(in srgb, var(--halo-text) 72%, transparent);
+  --stash-glow: color-mix(in srgb, var(--halo-accent) 24%, transparent);
+  --hairline: var(--halo-line);
+  --css-glass: var(--halo-bg);
+  --tip-plate: var(--halo-bg);
+  --tip-rim: var(--halo-line);
+  --tip-text: var(--halo-text);
+  --menu-text: var(--halo-text);
+  --menu-muted: var(--halo-muted);
+  --menu-sep: var(--halo-line);
+  --menu-hi: var(--halo-accent);
+  --badge: var(--halo-accent);
+  --item-selected: color-mix(in srgb, var(--halo-accent) 22%, transparent);
+  --row-hover: color-mix(in srgb, var(--halo-text) 8%, transparent);
+  --drop-ring: var(--halo-accent);
+  --control-fill: color-mix(in srgb, var(--halo-text) 10%, transparent);
+  --control-fill-hover: color-mix(in srgb, var(--halo-text) 16%, transparent);
+}
+
+* { box-sizing: border-box; }
+html, body, #app {
+  margin: 0; height: 100%;
+  background: transparent; overflow: hidden;
+  user-select: none; -webkit-user-select: none; cursor: default;
+  font-family: var(--ui-font);
+  -webkit-font-smoothing: antialiased;
+}
+img { -webkit-user-drag: none; }
+.no-anim, .no-anim * { transition: none !important; animation: none !important; }
+
+/* ---------- 舞台：贴屏幕边，面板向内扩展时舞台不动 ---------- */
+.stage {
+  position: absolute; display: flex; justify-content: center; align-items: stretch;
+  gap: var(--capsule-gap); pointer-events: none;
+}
+.stage > * { pointer-events: auto; }
+html[data-edge="bottom"] .stage { left: 0; right: 0; bottom: var(--bottom-gap); height: var(--h); flex-direction: row; }
+html[data-edge="left"] .stage { top: 0; bottom: 0; left: var(--bottom-gap); width: var(--h); flex-direction: column; }
+html[data-edge="right"] .stage { top: 0; bottom: 0; right: var(--bottom-gap); width: var(--h); flex-direction: column; }
+
+/* 玻璃块：底由宿主画，这里只占位；尺寸不过渡，由宿主按同参数动画原生玻璃（见 useBlockGlide） */
+.glass { position: relative; flex: none; border-radius: var(--radius); }
+body.css-glass .glass { background: var(--css-glass); -webkit-backdrop-filter: blur(30px) saturate(160%); backdrop-filter: blur(30px) saturate(160%); }
+
+/* ---------- 任务条 ---------- */
+.strip { overflow: hidden; }
+/* 不滚动时不裁剪：栏块重新居中的 FLIP 期间，内容层与卡片滑动可暂时越出新尺寸，与宿主同步动画的玻璃对齐，不被切边。 */
+.strip:not(.scroll), .strip:not(.scroll) .track { overflow: visible; }
+.track { position: absolute; inset: 0; scrollbar-width: none; }
+.track::-webkit-scrollbar { display: none; }
+html[data-edge="bottom"] .track { overflow-x: auto; overflow-y: hidden; }
+html[data-edge="left"] .track, html[data-edge="right"] .track { overflow-y: auto; overflow-x: hidden; }
+html[data-edge="bottom"] .strip.scroll .track { -webkit-mask: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%); }
+html[data-edge="left"] .strip.scroll .track, html[data-edge="right"] .strip.scroll .track { -webkit-mask: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%); }
+.lane { position: relative; }
+html[data-edge="bottom"] .lane { height: 100%; }
+html[data-edge="left"] .lane, html[data-edge="right"] .lane { width: 100%; }
+
+.divider { position: absolute; background: var(--divider); transition: transform var(--m-slide-ms) var(--m-slide-ease), opacity var(--m-exit-ms) ease; }
+html[data-edge="bottom"] .divider { top: 50%; left: 0; width: 1px; height: var(--divider-h); margin-top: calc(var(--divider-h) / -2); }
+html[data-edge="left"] .divider, html[data-edge="right"] .divider { left: 50%; top: 0; height: 1px; width: var(--divider-h); margin-left: calc(var(--divider-h) / -2); }
+
+/* ---------- 卡片：.card 只承担主轴位移，.body 承担缩放，.plate 承担尺寸变化（三套 transform 互不打断） ---------- */
+/* 宽高直接到终值、不逐帧过渡布局；尺寸变化由 useCardResize 对底板做 scale FLIP，与位移同时长同缓动。 */
+.card {
+  position: absolute; top: 0; left: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform var(--m-slide-ms) var(--m-slide-ease), opacity var(--m-exit-ms) ease;
+  will-change: transform;
+}
+html[data-edge="bottom"] .card { height: 100%; }
+html[data-edge="left"] .card, html[data-edge="right"] .card { width: 100%; }
+.card .body {
+  position: relative; display: flex; align-items: center; justify-content: center; isolation: isolate;
+  transition: transform var(--m-release-ms) var(--m-release-ease), opacity var(--m-enter-ms) ease;
+}
+/* 底板：不可交互、垫在内容之下；只有它随尺寸变化缩放，文字与图标不被拉伸。 */
+.card .plate {
+  position: absolute; inset: 0; z-index: -1; border-radius: var(--pill-radius); pointer-events: none;
+  transition: background var(--m-hover-ms) var(--m-hover-ease), box-shadow var(--m-hover-ms) var(--m-hover-ease);
+}
+html[data-edge="bottom"] .card .plate { transform-origin: left center; }
+html[data-edge="left"] .card .plate, html[data-edge="right"] .card .plate { transform-origin: center top; }
+.card.drop-hot .body { transform: scale(var(--m-drop-scale)); transition: transform var(--m-dropHot-ms) var(--m-dropHot-ease); }
+.card.drop-hot.titled .plate { background: var(--pill-fill-hover); }
+.card.drop-hot::before {
+  content: ""; position: absolute; inset: 2px; border-radius: var(--pill-radius);
+  background: var(--stash-glow); pointer-events: none; animation: tb-fade-in var(--m-dropHot-ms) ease both;
+}
+.card.gulp .body { animation: tb-gulp var(--m-gulp-ms) var(--m-gulp-ease); }
+.card.launching .body .icon { animation: tb-bounce var(--m-bounce-ms) cubic-bezier(0.3, 0, 0.7, 1) infinite; }
+@keyframes tb-bounce { 0%, 100% { transform: none; } 45% { transform: var(--bounce-to); } }
+html[data-edge="bottom"] { --bounce-to: translateY(calc(var(--bounce-rise) * -1)); }
+html[data-edge="left"] { --bounce-to: translateX(var(--bounce-rise)); }
+html[data-edge="right"] { --bounce-to: translateX(calc(var(--bounce-rise) * -1)); }
+@keyframes tb-gulp { 0% { transform: scale(var(--m-drop-scale)); } 40% { transform: scale(0.88); } 100% { transform: scale(1); } }
+@keyframes tb-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* 图标相对栏厚缩小约 8%（--icon-w 随 --chip-w 推导，各栏厚同比）；命中区/body 仍为 --chip-w，四周留出呼吸距离给运行指示线。 */
+:root { --icon-w: calc(var(--chip-w) * 0.92); }
+.card.compact .body { width: var(--chip-w); height: var(--chip-w); }
+.card.compact .icon { width: var(--icon-w); height: var(--icon-w); }
+/* 图标卡：悬停内层图标轻放大并提亮，按下回缩、松手回弹；命中区（.card）不变。 */
+.card.compact .icon { transition: transform var(--m-release-ms) var(--m-release-ease), opacity var(--m-hover-ms) var(--m-hover-ease), filter var(--m-hover-ms) var(--m-hover-ease); }
+.card.compact.away .icon { opacity: 0.5; filter: saturate(0.6); }
+.card.compact:hover .icon { transform: scale(var(--m-hover-scale)); filter: brightness(1.06); transition: transform var(--m-hover-ms) var(--m-hover-ease), opacity var(--m-hover-ms) var(--m-hover-ease), filter var(--m-hover-ms) var(--m-hover-ease); }
+.card.compact:active .icon { transform: none; transition: transform var(--m-press-ms) var(--m-press-ease), opacity var(--m-hover-ms) var(--m-hover-ease), filter var(--m-hover-ms) var(--m-hover-ease); }
+
+.card.titled .body {
+  height: var(--pill-h); width: calc(100% - 2 * var(--inset)); padding: 0 var(--pill-pad); gap: var(--pill-gap);
+  justify-content: flex-start; border-radius: var(--pill-radius);
+}
+.card.titled .plate {
+  background: var(--pill-fill);
+  box-shadow: inset 0 0.5px 0 var(--pill-rim), inset 0 -0.5px 0 var(--pill-rim-bottom), inset 0 0 0 0.5px color-mix(in srgb, var(--pill-rim) 45%, transparent);
+}
+.card.titled:hover .plate, .card.titled.menu-target .plate {
+  background: var(--pill-fill-hover);
+  box-shadow: inset 0 0.5px 0 var(--pill-rim-hover), inset 0 -0.5px 0 var(--pill-rim-bottom), inset 0 0 0 0.5px color-mix(in srgb, var(--pill-rim-hover) 45%, transparent);
+}
+.card.titled .icon { width: var(--pill-icon); height: var(--pill-icon); flex: none; }
+.label {
+  flex: 1 1 auto; min-width: 0; font-size: var(--font); font-weight: 500; line-height: 1.2; color: var(--label);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color var(--m-hover-ms) ease;
+}
+.card.away .label { color: var(--label-away); }
+/* 组卡计数（同 App 多窗口合并）：贴图标右上角，强调色小圆角标 */
+.group-count {
+  position: absolute; right: -4px; top: -3px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px;
+  font: 600 10px/15px var(--menu-font); text-align: center; font-variant-numeric: tabular-nums; pointer-events: none;
+  color: var(--halo-on-accent); background: var(--halo-accent); box-shadow: 0 0 0 1.5px var(--halo-bg);
+}
+/* 原生标签页数：安静的等宽小计数，不抢标题 */
+.tab-count {
+  flex: none; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 5px; font: 600 10px/16px var(--menu-font);
+  text-align: center; font-variant-numeric: tabular-nums; color: var(--label-away); background: var(--row-hover);
+}
+.icon { display: block; object-fit: contain; pointer-events: none; }
+.icon.letter {
+  display: grid; place-items: center; border-radius: 22%; color: var(--halo-on-accent); font-weight: 600; font-size: calc(var(--chip-w) * 0.42);
+  background: var(--halo-accent);
+}
+.card.titled .icon.letter { font-size: calc(var(--pill-icon) * 0.5); }
+
+/* 运行指示：统一的胶囊短线（同 Windows 11）——后台运行为中性色短线，前台拉长并转强调色；最小化变淡；
+ * 标题卡与图标卡一致。元素固定为前台长度，只用 transform 缩放（不触发布局），左右贴边改为竖线。 */
+.dot {
+  /* 粗细 2px，随栏厚最多到 3px；后台为 30% 中性色圆头短线，前台转强调色长线。 */
+  --ind-len: calc(var(--chip-w) * 0.4); --ind-th: clamp(2px, calc(var(--dot) * 0.5), 3px);
+  position: absolute; border-radius: 999px; background: color-mix(in srgb, var(--halo-text) 30%, transparent); pointer-events: none;
+  transition: transform var(--m-dot-ms) var(--m-dot-ease), opacity var(--m-dot-ms) ease, background-color var(--m-dot-ms) ease;
+}
+html[data-edge="bottom"] .dot { left: 50%; bottom: var(--dot-pad); width: var(--ind-len); height: var(--ind-th); margin-left: calc(var(--ind-len) / -2); transform: scaleX(0.45); }
+html[data-edge="left"] .dot { top: 50%; left: var(--dot-pad); width: var(--ind-th); height: var(--ind-len); margin-top: calc(var(--ind-len) / -2); transform: scaleY(0.45); }
+html[data-edge="right"] .dot { top: 50%; right: var(--dot-pad); width: var(--ind-th); height: var(--ind-len); margin-top: calc(var(--ind-len) / -2); transform: scaleY(0.45); }
+.card.front .dot { background: var(--dot-color); transform: none !important; }
+.card.away:not(.front) .dot { opacity: 0.5; }
+.card.launcher:not(.running) .dot { opacity: 0; transform: scale(0) !important; }
+html.reduced-motion .card.launching .body .icon, html.reduced-motion .card.gulp .body { animation: none; }
+
+/* ---------- 抽屉胶囊 ---------- */
+.capsule { display: grid; place-items: center; }
+html[data-edge="bottom"] .capsule { width: var(--capsule-w); }
+html[data-edge="left"] .capsule, html[data-edge="right"] .capsule { height: var(--capsule-w); }
+.capsule::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; transition: box-shadow var(--m-hover-ms) var(--m-hover-ease); }
+.capsule.open::after { box-shadow: 0 0 0 1px var(--stash-glow) inset; }
+.capsule.dropping::after { box-shadow: 0 0 0 calc(var(--h) * 0.08) var(--stash-glow) inset; }
+
+/* ---------- 浮层：位置由 Float 计算（贴屏幕边一侧锚定，面板扩展不位移）；玻璃浮层只淡入内容 ---------- */
+.float { position: absolute; z-index: 30; }
+.float > .fc { opacity: 0; transition: opacity var(--m-floatOut-ms) ease; }
+.float.show > .fc { opacity: 1; transition: opacity var(--m-float-ms) ease; }
+/* 抽屉 / 中转站 / 引导：内容自 0.97 轻缩放淡入（气泡保持原生观感，只淡入）。 */
+.float.glassy > .fc { transform: scale(0.97); transform-origin: center bottom; transition: opacity var(--m-floatOut-ms) ease, transform var(--m-floatOut-ms) var(--m-exit-ease); }
+.float.glassy.show > .fc { transform: none; transition: opacity var(--m-float-ms) ease, transform var(--m-float-ms) var(--m-enter-ease); }
+body.css-glass .float.glassy {
+  background: var(--css-glass);
+  -webkit-backdrop-filter: blur(30px) saturate(160%); backdrop-filter: blur(30px) saturate(160%);
+  box-shadow: inset 0 0 0 0.5px var(--hairline), 0 6px 18px rgba(0, 0, 0, 0.30);
+}
+
+/* 悬停名称气泡（不可点击、非玻璃） */
+.tip {
+  padding: 4px 10px; border-radius: 8px; background: var(--tip-plate);
+  box-shadow: inset 0 0 0 0.5px var(--tip-rim), 0 2px 5px rgba(0, 0, 0, 0.20);
+  color: var(--tip-text); font: 500 12px/16px var(--menu-font);
+  white-space: nowrap; max-width: 520px; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
+.float.tipf { pointer-events: none; }
+
+/* 抽屉弹层 */
+.drawer-pop { border-radius: 16px; width: max-content; max-width: 420px; }
+.drawer-pop > .fc { padding: 12px; }
+.drawer-pop .title {
+  font: 600 13px/18px var(--menu-font); color: var(--menu-text); padding: 0 4px 8px; border-bottom: 1px solid var(--menu-sep); margin-bottom: 10px;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+}
+.drawer-pop .title small { font-weight: 400; color: var(--menu-muted); font-size: 11px; }
+.drawer-grid { display: grid; grid-template-columns: repeat(var(--cols, 4), 76px); gap: 6px 4px; max-height: calc(var(--screen-h, 900px) * .55); overflow-y: auto; overscroll-behavior: contain; }
+.drawer-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px 8px; border-radius: 10px; transition: background var(--m-hover-ms) var(--m-hover-ease); }
+.drawer-cell:hover, .drawer-cell.menu-target { background: var(--row-hover); }
+.drawer-cell .icon { width: 48px; height: 48px; transition: transform var(--m-hover-ms) var(--m-hover-ease); }
+.drawer-cell .icon.letter { font-size: 20px; }
+.drawer-cell:hover .icon { transform: scale(1.06); }
+.drawer-cell.pressed .icon { transform: scale(0.93); }
+.drawer-cell .name { font: 400 11px/14px var(--menu-font); color: var(--menu-text); max-width: 72px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drawer-cell .run { position: absolute; left: 50%; bottom: 3px; width: 10px; height: 3px; margin-left: -5px; border-radius: 2px; background: color-mix(in srgb, var(--halo-text) 45%, transparent); }
+.drawer-grid + .drawer-grid { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--menu-sep); }
+.drawer-empty { color: var(--menu-muted); font: 12px/18px var(--menu-font); padding: 8px 4px; max-width: 260px; }
+
+/* 首次引导 */
+.guide { width: 340px; border-radius: 16px; font: 13px/18px var(--menu-font); color: var(--menu-text); }
+.guide > .fc { padding: 14px 16px 12px; }
+.guide h3 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+.guide p { margin: 0 0 10px; color: var(--menu-muted); font-size: 12px; }
+.guide label { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; }
+.guide label small { display: block; color: var(--menu-muted); font-size: 11px; }
+.guide input { accent-color: var(--halo-accent); margin-top: 2px; }
+.guide .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.guide button { font: 13px/18px var(--menu-font); padding: 3px 12px; border-radius: 6px; border: 0; color: var(--menu-text); background: var(--control-fill); }
+.guide button:hover { background: var(--control-fill-hover); }
+.guide button.primary { background: var(--halo-accent); color: var(--halo-on-accent); }
+
+.capsule { border: 0; background: transparent; color: var(--glyph); padding: 0; }
+.card:active .body { transform: scale(var(--m-press-scale)); transition: transform var(--m-press-ms) var(--m-press-ease); }
+.card.compact.menu-target .icon { filter: brightness(.92); }
+.files-zone-glass { display: flex; align-items: center; justify-content: center; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0ms !important; transition-duration: 0ms !important; } }
+
+/* Fixed hit region; only the noninteractive optical contents scale. */
+.drawer-mark { position: relative; display: grid; place-items: center; width: var(--chip-w); height: var(--chip-w); pointer-events: none; transition: transform var(--m-release-ms) var(--m-release-ease), filter var(--m-hover-ms) var(--m-hover-ease); }
+.drawer-mark .icon { width: var(--icon-w); height: var(--icon-w); }
+.drawer-empty-mark, .drawer-empty-mark svg { display: block; width: 100%; height: 100%; }
+.card .body { pointer-events: none; }
+.fz-slot > .fz-image, .fz-slot > .fz-thumbs { pointer-events: none; transition: transform var(--m-release-ms) var(--m-release-ease), filter var(--m-hover-ms) var(--m-hover-ease); }
+.fz-slot:hover > .fz-image, .fz-slot:hover > .fz-thumbs { transform: scale(var(--m-hover-scale)); transition: transform var(--m-hover-ms) var(--m-hover-ease), filter var(--m-hover-ms) var(--m-hover-ease); }
+.fz-slot:active > .fz-image, .fz-slot:active > .fz-thumbs { transform: scale(var(--m-press-scale)); transition: transform var(--m-press-ms) var(--m-press-ease), filter var(--m-hover-ms) var(--m-hover-ease); }
+.fz-slot.drop-hot > .fz-image, .fz-slot.drop-hot > .fz-thumbs { transform: scale(var(--m-drop-scale)); transition: transform var(--m-dropHot-ms) var(--m-dropHot-ease), filter var(--m-hover-ms) var(--m-hover-ease); }
+.fz-slot.fz-bounce > .fz-image, .fz-slot.fz-bounce > .fz-thumbs { animation: tb-bounce var(--m-bounce-ms) var(--m-release-ease); }
+/* 玻璃块自身只允许 transform / opacity 过渡（实际不做 transform，见文件头）。 */
+html[data-edge] .glass { transition-property: transform, opacity; }
+.reduced-motion .fz-slot.fz-bounce > .fz-image, .reduced-motion .fz-slot.fz-bounce > .fz-thumbs { animation: none; }
+.fz-trash-layers { position: relative; display:block; }
+.fz-trash-layer { position:absolute; inset:0; transition:opacity var(--m-swap-ms) var(--m-swap-ease); }
+.fz-trash-layer svg, .fz-trash-layer img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+/* 离场残像：视图框架卸载后放回原位只做淡出，不可交互。 */
+.card.ghost { pointer-events: none; }
+
+/* Theme variables are injected and refreshed by the host, including forced appearance. */
+/* 原生材质画在整张网页之下，挡不住网页自身的内容：弹层叠在栏或另一弹层上时，下面的文字、角标会透出来。
+ * 弹层自己铺一层主题底并带投影分出层级；原生材质仍在其下提供边缘模糊。 */
+.float.glassy {
+  color: var(--menu-text);
+  background: color-mix(in srgb, var(--halo-bg) 96%, transparent);
+  box-shadow: 0 0 0 0.5px var(--halo-line), 0 6px 18px rgba(0, 0, 0, 0.26), 0 1px 4px rgba(0, 0, 0, 0.16);
+}
+.float.glassy.guide button.primary { background: var(--halo-accent); color: var(--halo-on-accent); }
+.float.glassy .fz-panel button:disabled { opacity: 1; color: var(--menu-muted); }
+
+/* ---------- 稳定性与交互细节 ---------- */
+/* 首批配置/窗口到齐前不显示（此时是默认配置与空快照，形状是错的），到齐后淡入。 */
+.stage { transition: opacity 160ms ease; }
+.stage.booting { opacity: 0; pointer-events: none; }
+/* 主题切换的两帧内关闭过渡：与原生材质同帧换色。 */
+html.halo-theme-switching *, html.halo-theme-switching *::before, html.halo-theme-switching *::after { transition: none !important; }
+img.icon.fresh { animation: tb-fade-in 140ms ease both; }
+/* 拖拽排序中的源卡片让位（原生拖拽图像跟随指针）。 */
+.card.drag-source { opacity: 0.25; }
+.card.drag-source.drag-unpin { opacity: 0.1; transform-origin: center; filter: grayscale(1) blur(0.5px); transition: opacity 0.15s ease, filter 0.15s ease; }
+/* 键盘焦点：卡片、胶囊与文件槽同一套焦点环。 */
+.card:focus { outline: none; }
+.card:focus-visible .body { outline: 2px solid var(--menu-hi); outline-offset: 1px; border-radius: var(--pill-radius); }
+.capsule:focus { outline: none; }
+.capsule:focus-visible { outline: 2px solid var(--menu-hi); outline-offset: -2px; }
+/* 当前窗口的标题卡底色略强调，不只靠指示线区分。 */
+.card.titled.front .plate { background: var(--pill-fill-hover); }
+/* 交互语言统一：悬停内层轻放大并提亮、按下回缩、松手回弹，与卡片、文件槽一致。 */
+.capsule:hover .drawer-mark { transform: scale(var(--m-hover-scale)); filter: brightness(1.08); transition: transform var(--m-hover-ms) var(--m-hover-ease), filter var(--m-hover-ms) var(--m-hover-ease); }
+.capsule:active .drawer-mark { transform: scale(var(--m-press-scale)); transition: transform var(--m-press-ms) var(--m-press-ease), filter var(--m-hover-ms) var(--m-hover-ease); }
+/* 抽屉格运行指示：与栏上一致的短线，放在名称下方，不压字。 */
+.drawer-cell { padding-bottom: 10px; }
+/* 抽屉里的应用名允许两行，长名字不再截成几个字又没有全名提示。 */
+.drawer-cell .name { white-space: normal; text-align: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; word-break: break-word; }

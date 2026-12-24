@@ -1,0 +1,56 @@
+{
+  "name": "com.imhuso.halo.ip-lookup",
+  "displayName": "IP 查询",
+  "version": "1.2.0",
+  "description": "自动识别 IPv4/IPv6，查询城市位置、坐标、ASN 和网络归属",
+  "author": "Halo",
+  "command": "node",
+  "args": [
+    "main.js"
+  ],
+  "icon": "icon.svg",
+  "placeholder": "输入 IPv4 或 IPv6 地址",
+  "permissions": [
+    "network"
+  ],
+  "capabilities": {
+    "actions": [
+      {
+        "name": "compare-source",
+        "title": "用另一数据源交叉核对",
+        "handler": "compare-source"
+      }
+    ],
+    "providers": [
+      {
+        "name": "query",
+        "title": "IP 查询来源",
+        "type": "search",
+        "keywords": [
+          "ip",
+          "myip",
+          "公网ip",
+          "查ip",
+          "ip查询",
+          "localip",
+          "lanip",
+          "内网ip",
+          "局域网ip"
+        ],
+        "handler": "query",
+        "match": "^\\s*(?:(?:\\d{1,3}\\.){3}\\d{1,3}(?::\\d{1,5})?|\\[[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*\\](?::\\d{1,5})?|(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}|[0-9A-Fa-f:]*::[0-9A-Fa-f:.]*)\\s*$"
+      }
+    ],
+    "selectionActions": [
+      {
+        "name": "selection",
+        "title": "查询选中的 IP",
+        "handler": "selection",
+        "kinds": [
+          "text"
+        ],
+        "match": "^\\s*(?:(?:\\d{1,3}\\.){3}\\d{1,3}(?::\\d{1,5})?|\\[[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*\\](?::\\d{1,5})?|(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}|[0-9A-Fa-f:]*::[0-9A-Fa-f:.]*)\\s*$"
+      }
+    ]
+  }
+}

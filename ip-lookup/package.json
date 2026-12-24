@@ -1,0 +1,14 @@
+{
+  "name": "halo-ip-lookup",
+  "private": true,
+  "version": "1.2.0",
+  "description": "IP 查询插件的开发依赖；插件本体是 CommonJS，运行时无第三方依赖",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "node --check main.js && node --check sources.js && node --check address.js && node --check items.js"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.9"
+  }
+}

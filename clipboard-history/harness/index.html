@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>剪贴板 harness</title>
+    <style>
+      /* 模拟宿主：暗色磨砂窗叠在壁纸上 */
+      html, body { height: 100%; margin: 0; }
+      html {
+        background: #1b2733 url("./__data__/wall.jpg") center/cover no-repeat fixed;
+      }
+      /* 宿主注入的暗色玻璃底（VisualEffectView 近似） */
+      #app {
+        height: 100%;
+        backdrop-filter: blur(46px) saturate(150%);
+        -webkit-backdrop-filter: blur(46px) saturate(150%);
+        background: rgba(18, 22, 26, 0.46);
+      }
+      :root { --halo-scheme: dark; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

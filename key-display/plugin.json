@@ -1,0 +1,140 @@
+{
+  "name": "com.imhuso.halo.key-display",
+  "displayName": "按键显示",
+  "version": "1.0.0",
+  "description": "屏幕按键显示，可配置显示位置",
+  "author": "Halo",
+  "command": "ruby",
+  "args": [
+    "main.rb"
+  ],
+  "placeholder": "管理按键显示开关与位置",
+  "config": [
+    {
+      "key": "autoStart",
+      "type": "boolean",
+      "label": "启动时自动开启",
+      "default": true
+    },
+    {
+      "key": "position",
+      "type": "select",
+      "label": "显示位置",
+      "default": "bottom-left",
+      "options": [
+        { "value": "bottom-left", "label": "左下角" },
+        { "value": "bottom-right", "label": "右下角" },
+        { "value": "top-left", "label": "左上角" },
+        { "value": "top-right", "label": "右上角" },
+        { "value": "bottom-center", "label": "底部居中" },
+        { "value": "top-center", "label": "顶部居中" }
+      ]
+    },
+    {
+      "key": "screen",
+      "type": "select",
+      "label": "显示屏幕",
+      "default": "main",
+      "options": [
+        { "value": "main", "label": "主屏幕" },
+        { "value": "mouse", "label": "鼠标所在屏幕" }
+      ]
+    },
+    {
+      "key": "margin",
+      "type": "number",
+      "label": "边缘距离",
+      "default": 28,
+      "min": 0,
+      "max": 160,
+      "step": 2
+    },
+    {
+      "key": "duration",
+      "type": "number",
+      "label": "显示时长（秒）",
+      "default": 1.35,
+      "min": 0.2,
+      "max": 8,
+      "step": 0.05
+    },
+    {
+      "key": "fontSize",
+      "type": "number",
+      "label": "字号",
+      "default": 28,
+      "min": 14,
+      "max": 72,
+      "step": 1
+    },
+    {
+      "key": "maxWidth",
+      "type": "number",
+      "label": "最大宽度",
+      "default": 560,
+      "min": 180,
+      "max": 900,
+      "step": 20
+    },
+    {
+      "key": "showModifierOnly",
+      "type": "boolean",
+      "label": "显示单独修饰键",
+      "default": false
+    },
+    {
+      "key": "showRepeats",
+      "type": "boolean",
+      "label": "显示按键重复",
+      "default": false
+    },
+    {
+      "key": "textColor",
+      "type": "string",
+      "label": "文字颜色",
+      "description": "CSS 色值，如 #FFFFFF",
+      "default": "#FFFFFF"
+    },
+    {
+      "key": "backgroundColor",
+      "type": "string",
+      "label": "背景颜色",
+      "description": "CSS 色值，支持 alpha，如 #111111CC",
+      "default": "#111111CC"
+    }
+  ],
+  "permissions": [
+    "status",
+    "keystrokes",
+    "keyDisplay"
+  ],
+  "capabilities": {
+    "actions": [
+      {
+        "name": "run",
+        "title": "控制按键显示",
+        "handler": "run"
+      }
+    ],
+    "providers": [
+      {
+        "name": "query",
+        "title": "按键显示搜索",
+        "type": "search",
+        "keywords": [
+          "key",
+          "keys",
+          "display",
+          "按键显示"
+        ],
+        "handler": "query"
+      }
+    ],
+    "background": [
+      {
+        "name": "main",
+        "title": "按键显示监听"
+      }
+    ]
+  }
+}

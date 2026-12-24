@@ -1,0 +1,30 @@
+{
+  "name": "com.imhuso.halo.qr-code",
+  "displayName": "二维码",
+  "version": "1.0.0",
+  "description": "离线生成二维码，粘贴图片自动识别二维码内容",
+  "author": "Halo",
+  "command": "bin/qr-code",
+  "placeholder": "输入二维码内容，或粘贴一张图片…",
+  "permissions": ["clipboard"],
+  "capabilities": {
+    "providers": [{
+      "name": "query",
+      "title": "生成与识别二维码",
+      "type": "search",
+      "keywords": ["qr", "qrcode", "二维码"],
+      "inputTypes": ["text", "image"],
+      "handler": "query"
+    }],
+    "selectionActions": [{
+      "name": "generate",
+      "title": "生成二维码",
+      "kinds": ["text", "url"],
+      "handler": "selection"
+    }],
+    "actions": [
+      {"name": "generate", "title": "生成二维码", "handler": "generate"},
+      {"name": "copy-image", "title": "复制二维码图片", "handler": "copyImage"}
+    ]
+  }
+}

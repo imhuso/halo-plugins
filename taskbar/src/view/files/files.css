@@ -1,0 +1,60 @@
+/* 文件区。槽位与 App 图标卡同尺寸（--chip-w），命中区固定；悬停只提亮图像、按下/拖入只缩放内部图像（见 styles.css 的 .fz-slot > .fz-image 规则）。 */
+.fz-zone{display:flex;align-items:center;gap:4px;padding:0 5px;color:var(--label);flex-shrink:0}
+.fz-zone[data-edge=left],.fz-zone[data-edge=right]{flex-direction:column;padding:5px 0}
+.fz-slot{position:relative;display:grid;place-items:center;width:var(--chip-w);height:var(--chip-w);border:0;border-radius:var(--pill-radius);background:transparent;color:var(--glyph);padding:0}
+.fz-slot > .fz-image,.fz-slot > .fz-thumbs{filter:none}
+.fz-slot:hover > .fz-image,.fz-slot:hover > .fz-thumbs{filter:brightness(1.06)}
+.fz-slot.selected > .fz-image,.fz-slot.selected > .fz-thumbs{filter:brightness(.92)}
+.fz-image{width:100%;height:100%;object-fit:contain;pointer-events:none;border-radius:5px}
+.fz-slot > .fz-image{width:var(--icon-w);height:var(--icon-w)}
+/* 兜底线稿自带内距 */
+.fz-fallback,.fz-trash-layer svg{color:var(--glyph);padding:12%}
+.fz-thumbs{display:block;position:relative;width:80%;height:80%}
+.fz-thumbs .fz-image{position:absolute;inset:0;padding:0}
+.fz-thumbs .fz-image:nth-child(1){transform:translate(-3px,-3px) rotate(-10deg)}
+.fz-thumbs .fz-image:nth-child(2){transform:translate(2px,-1px) rotate(8deg)}
+.fz-thumbs .fz-image:nth-child(3){transform:translate(0,3px)}
+/* 主题强调色角标：与 .group-count 同款（强调色底、on-accent 字、--halo-bg 描边） */
+.fz-badge{position:absolute;right:-4px;top:-3px;min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:var(--halo-accent);color:var(--halo-on-accent);font:600 10px/15px var(--menu-font);text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.5px var(--halo-bg);pointer-events:none}
+.fz-panel{color:var(--menu-text);font:12px var(--menu-font);padding:0;overflow:hidden}
+.fz-panel button{font:inherit;color:inherit;border:0;background:transparent;cursor:default}
+.fz-panel button:disabled{opacity:.4}
+.fz-header{display:flex;align-items:center;gap:8px;min-height:38px;padding:8px 12px;white-space:nowrap}
+.fz-header strong{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.fz-header span{color:var(--menu-muted);font-size:11px;margin-right:auto}
+.fz-header button,.fz-footer button,.fz-clean{border-radius:5px;padding:3px 5px}
+.fz-header button:hover,.fz-footer button:hover,.fz-clean:hover{background:var(--row-hover)}
+.fz-items{overflow-x:hidden;overflow-y:auto;padding:8px;overscroll-behavior:contain}
+/* 细滚动条：宽度与 stacks.ts 的 SK.scrollbar 一致，不用系统粗灰条 */
+.fz-items::-webkit-scrollbar{width:8px;height:0}
+.fz-items::-webkit-scrollbar-track{background:transparent}
+.fz-items::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:4px;background:color-mix(in srgb,var(--menu-text) 28%,transparent) padding-box}
+.fz-items::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--menu-text) 45%,transparent)}
+.fz-items-grid{display:grid;justify-content:center;gap:0}
+.fz-file{position:relative;display:flex;align-items:center;min-width:0;border-radius:7px;gap:5px;padding:6px;color:var(--menu-text)}
+.fz-items-grid .fz-file{width:92px;min-height:96px;flex-direction:column;justify-content:flex-start}
+.fz-file:hover{background:var(--row-hover)}
+.fz-file.selected{background:var(--item-selected)}
+.fz-file.missing{color:var(--menu-muted)}
+.fz-file.missing .fz-image{opacity:.4;filter:grayscale(1)}
+.fz-file .fz-image{width:52px;height:52px;flex-shrink:0}
+.fz-file>span{font-size:11px;line-height:14px;text-align:center;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.fz-file small{font-size:9px;color:var(--menu-muted);line-height:12px}
+.fz-remove{position:absolute;top:0;right:3px;opacity:0;width:18px;height:18px;border-radius:50%;background:var(--control-fill)!important}
+.fz-file:hover .fz-remove,.fz-remove:focus-visible{opacity:1}
+.fz-pin{position:absolute;top:4px;left:5px;font-size:9px;color:var(--menu-hi)}
+.fz-footer{min-height:34px;padding:6px 12px;text-align:center;color:var(--menu-muted)}
+.fz-footer button{color:var(--menu-text)}
+.fz-empty{display:grid;place-items:center;min-height:100px;padding:20px;color:var(--menu-muted);text-align:center}
+.fz-clean{margin:0 10px!important;color:var(--menu-hi)!important}
+.fz-items-list .fz-file{width:100%;height:34px}
+.fz-items-list .fz-image{width:24px;height:24px}
+.fz-items-list .fz-file>span{display:block;text-overflow:ellipsis;white-space:nowrap;text-align:left;flex:1}
+.fz-file i{font-style:normal;color:var(--menu-muted)}
+.fz-items-fan{display:flex;flex-direction:column-reverse;max-height:calc(var(--screen-h,900px) * .68);padding-right:36px}
+.fz-items-fan .fz-file{min-height:44px;justify-content:flex-end;transform-origin:bottom right}
+.fz-items-fan .fz-image{order:2;width:40px;height:40px}
+.fz-items-fan .fz-file>span{text-align:right;white-space:nowrap;display:block;text-overflow:ellipsis}
+/* 名称气泡：复用 .tip 底板（styles.css），这里只保证不可点 */
+.fz-tip{pointer-events:none}
+.fz-panel :focus-visible,.fz-slot:focus-visible{outline:2px solid var(--menu-hi);outline-offset:-2px}

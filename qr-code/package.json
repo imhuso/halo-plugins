@@ -1,0 +1,7 @@
+{
+  "name": "halo-qr-code",
+  "private": true,
+  "scripts": {
+    "build": "mkdir -p bin && swiftc -O src/main.swift -o bin/qr-code"
+  }
+}

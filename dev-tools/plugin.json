@@ -1,0 +1,83 @@
+{
+  "name": "com.imhuso.halo.dev-tools",
+  "displayName": "开发工具",
+  "version": "1.0.2",
+  "description": "JSON / JWT / Base64 / 时间戳 / 哈希 / UUID 等常用开发工具，纯本地、离线即用",
+  "author": "Halo",
+  "mode": "view",
+  "ui": {
+    "height": 500,
+    "minHeight": 340,
+    "maxHeight": 660,
+    "detachable": true
+  },
+  "placeholder": "粘贴 / 输入内容，或点上方工具…",
+  "permissions": [
+    "clipboard"
+  ],
+  "capabilities": {
+    "providers": [
+      {
+        "name": "query",
+        "title": "开发工具搜索",
+        "type": "search",
+        "keywords": [
+          "dev",
+          "gj",
+          "tools",
+          "工具",
+          "json",
+          "jwt",
+          "base64",
+          "b64",
+          "url",
+          "urlencode",
+          "time",
+          "timestamp",
+          "ts",
+          "时间戳",
+          "hash",
+          "md5",
+          "sha",
+          "sha256",
+          "哈希",
+          "uuid",
+          "guid",
+          "hex",
+          "radix",
+          "进制",
+          "color",
+          "rgb",
+          "hsl",
+          "颜色",
+          "case",
+          "命名",
+          "escape",
+          "unicode",
+          "转义",
+          "cron"
+        ],
+        "handler": "query",
+        "match": "^\\s*[\\[{][\\s\\S]*[\\]}]\\s*$"
+      }
+    ],
+    "views": [
+      {
+        "name": "main",
+        "title": "开发工具",
+        "entry": "index.html"
+      }
+    ],
+    "selectionActions": [
+      {
+        "name": "selection",
+        "title": "处理选中内容",
+        "handler": "selection",
+        "kinds": [
+          "text"
+        ],
+        "match": "^\\s*[\\[{][\\s\\S]*[\\]}]\\s*$"
+      }
+    ]
+  }
+}

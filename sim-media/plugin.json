@@ -1,0 +1,23 @@
+{
+  "name": "com.imhuso.halo.sim-media",
+  "displayName": "模拟器相册",
+  "version": "1.0.0",
+  "description": "把图片/视频导入当前启动的 iOS 模拟器相册（等价 xcrun simctl addmedia booted）",
+  "author": "Halo",
+  "command": "python3",
+  "args": ["main.py"],
+  "placeholder": "粘贴图片，或输入图片/视频文件路径…",
+  "capabilities": {
+    "providers": [{
+      "name": "query",
+      "title": "导入模拟器相册",
+      "type": "search",
+      "keywords": ["sim", "simimg", "模拟器"],
+      "inputTypes": ["text", "image"],
+      "handler": "query"
+    }],
+    "actions": [
+      {"name": "import", "title": "导入模拟器相册", "handler": "import"}
+    ]
+  }
+}

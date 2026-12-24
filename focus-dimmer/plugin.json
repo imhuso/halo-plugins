@@ -1,0 +1,122 @@
+{
+  "name": "com.imhuso.halo.focus-dimmer",
+  "displayName": "专注调暗",
+  "version": "1.0.1",
+  "description": "当前窗口高亮：调暗背景窗口，降低视觉干扰",
+  "author": "Halo",
+  "command": "node",
+  "args": [
+    "main.js"
+  ],
+  "placeholder": "开启/关闭专注调暗，或调整强度",
+  "permissions": [
+    "spotlight",
+    "status",
+    "hotkeys",
+    "banner"
+  ],
+  "config": [
+    {
+      "key": "autoStart",
+      "type": "boolean",
+      "label": "启动时自动开启",
+      "description": "开启后 Halo 启动时会立即申请/使用辅助功能权限",
+      "default": false
+    },
+    {
+      "key": "intensity",
+      "type": "number",
+      "label": "调暗强度",
+      "description": "背景遮罩透明度，0.45 是日常推荐",
+      "default": 0.45,
+      "min": 0.05,
+      "max": 0.9,
+      "step": 0.05
+    },
+    {
+      "key": "padding",
+      "type": "number",
+      "label": "焦点窗口留白",
+      "description": "围绕当前窗口保留的清晰边距（像素）",
+      "default": 4,
+      "min": 0,
+      "max": 120,
+      "step": 2
+    },
+    {
+      "key": "updateInterval",
+      "type": "number",
+      "label": "跟随刷新间隔",
+      "description": "窗口移动/切换后遮罩跟随的刷新间隔（秒）",
+      "default": 0.2,
+      "min": 0.12,
+      "max": 1.5,
+      "step": 0.05
+    },
+    {
+      "key": "dimOtherDisplays",
+      "type": "boolean",
+      "label": "调暗其它显示器",
+      "default": true
+    },
+    {
+      "key": "hotkeyEnabled",
+      "type": "boolean",
+      "label": "启用全局热键",
+      "default": true
+    },
+    {
+      "key": "hotkeyCombo",
+      "type": "hotkey",
+      "label": "热键组合",
+      "description": "点击右侧键帽后按下新的全局快捷键",
+      "default": "control+option+shift+d"
+    },
+    {
+      "key": "showBanner",
+      "type": "boolean",
+      "label": "切换时显示顶部提示",
+      "default": true
+    }
+  ],
+  "capabilities": {
+    "actions": [
+      {
+        "name": "toggle",
+        "title": "开启或关闭专注调暗",
+        "handler": "toggle"
+      },
+      {
+        "name": "set-intensity",
+        "title": "设置调暗强度",
+        "handler": "set-intensity"
+      },
+      {
+        "name": "request-access",
+        "title": "申请辅助功能授权",
+        "handler": "request-access"
+      }
+    ],
+    "providers": [
+      {
+        "name": "query",
+        "title": "专注调暗搜索",
+        "type": "search",
+        "keywords": [
+          "focus",
+          "dim",
+          "dimmer",
+          "专注",
+          "调暗"
+        ],
+        "handler": "query"
+      }
+    ],
+    "background": [
+      {
+        "name": "main",
+        "title": "专注调暗状态"
+      }
+    ]
+  }
+}

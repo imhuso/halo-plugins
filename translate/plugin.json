@@ -1,0 +1,246 @@
+{
+  "name": "com.imhuso.halo.translate",
+  "displayName": "翻译",
+  "version": "1.0.5",
+  "description": "多引擎翻译：关键词出可选列表，全局热键弹独立窗口（输入框+语向+引擎卡片）",
+  "author": "Halo",
+  "command": "node",
+  "args": [
+    "backend.js"
+  ],
+  "mode": "search",
+  "ui": {
+    "height": 480,
+    "minHeight": 240,
+    "maxHeight": 800
+  },
+  "placeholder": "输入要翻译的文本…",
+  "permissions": [
+    "clipboard",
+    "hotkeys",
+    "launcher"
+  ],
+  "config": [
+    {
+      "key": "targetLang",
+      "type": "select",
+      "label": "目标语言",
+      "description": "外文默认翻译成它；当输入本就是该语言时改用「副语言」",
+      "default": "zh-Hans",
+      "options": [
+        {
+          "value": "zh-Hans",
+          "label": "简体中文"
+        },
+        {
+          "value": "zh-Hant",
+          "label": "繁體中文"
+        },
+        {
+          "value": "en",
+          "label": "English"
+        },
+        {
+          "value": "ja",
+          "label": "日本語"
+        },
+        {
+          "value": "ko",
+          "label": "한국어"
+        },
+        {
+          "value": "fr",
+          "label": "Français"
+        },
+        {
+          "value": "de",
+          "label": "Deutsch"
+        },
+        {
+          "value": "es",
+          "label": "Español"
+        },
+        {
+          "value": "ru",
+          "label": "Русский"
+        }
+      ]
+    },
+    {
+      "key": "secondaryLang",
+      "type": "select",
+      "label": "副语言",
+      "description": "当输入已是目标语言时翻译成它（如中→英）",
+      "default": "en",
+      "options": [
+        {
+          "value": "en",
+          "label": "English"
+        },
+        {
+          "value": "zh-Hans",
+          "label": "简体中文"
+        },
+        {
+          "value": "ja",
+          "label": "日本語"
+        },
+        {
+          "value": "ko",
+          "label": "한국어"
+        },
+        {
+          "value": "fr",
+          "label": "Français"
+        },
+        {
+          "value": "de",
+          "label": "Deutsch"
+        }
+      ]
+    },
+    {
+      "key": "primaryEngine",
+      "type": "select",
+      "label": "划词首选引擎",
+      "description": "超级面板划词时只用这一个引擎给出结果；需要多引擎对比时在面板里点「翻译…」开完整窗口",
+      "default": "web",
+      "options": [
+        {
+          "value": "web",
+          "label": "通用翻译"
+        },
+        {
+          "value": "interactive",
+          "label": "交互翻译"
+        },
+        {
+          "value": "short-text",
+          "label": "短句翻译"
+        }
+      ]
+    },
+    {
+      "key": "selectionAutoMax",
+      "type": "number",
+      "label": "自动翻译字数上限",
+      "description": "划词字符数不超过它才自动出译文卡；超过只留「翻译」入口手动开完整窗口",
+      "default": 500,
+      "min": 50,
+      "max": 2000,
+      "step": 50
+    },
+    {
+      "key": "enableWeb",
+      "type": "group",
+      "label": "通用翻译",
+      "description": "质量标杆；国内通常可直连，也可填代理实例",
+      "badge": "免key",
+      "default": true,
+      "fields": [
+        {
+          "key": "proxyInstance",
+          "type": "string",
+          "label": "代理实例（可选）",
+          "description": "填写兼容 /api/v1/{源语言}/{目标语言}/{文本} 接口的代理地址；留空走默认接口",
+          "placeholder": "translate.example.com",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "key": "enableInteractive",
+      "type": "group",
+      "label": "交互翻译",
+      "description": "免配置、国内快、个人用量相对宽松",
+      "badge": "免key",
+      "default": true
+    },
+    {
+      "key": "enableShortText",
+      "type": "group",
+      "label": "短句翻译",
+      "description": "网页演示接口，国内快、短句质量好",
+      "badge": "免key",
+      "default": true
+    },
+    {
+      "key": "hotkeyEnabled",
+      "type": "boolean",
+      "label": "划词热键",
+      "description": "在任意 App 选中文本后按热键，直接唤起翻译面板",
+      "default": true
+    },
+    {
+      "key": "hotkeyCombo",
+      "type": "hotkey",
+      "label": "热键组合",
+      "description": "点击右侧键帽后按下新的全局快捷键",
+      "default": "option+d"
+    }
+  ],
+  "capabilities": {
+    "providers": [
+      {
+        "name": "query",
+        "title": "翻译搜索",
+        "type": "search",
+        "keywords": [
+          "fy",
+          "翻译",
+          "tr",
+          "trans"
+        ],
+        "handler": "query"
+      }
+    ],
+    "views": [
+      {
+        "name": "main",
+        "title": "翻译窗口",
+        "entry": "index.html"
+      }
+    ],
+    "commands": [
+      {
+        "name": "open",
+        "title": "翻译",
+        "description": "多引擎翻译：关键词出可选列表，全局热键弹独立窗口（输入框+语向+引擎卡片）",
+        "kind": "command",
+        "view": "main"
+      }
+    ],
+    "actions": [
+      {
+        "name": "translate",
+        "title": "翻译文本",
+        "handler": "translate"
+      },
+      {
+        "name": "open-selection",
+        "title": "翻译选中文本",
+        "handler": "open-selection"
+      }
+    ],
+    "selectionActions": [
+      {
+        "name": "selection",
+        "title": "翻译选中文本",
+        "handler": "selection",
+        "kinds": [
+          "text"
+        ]
+      }
+    ],
+    "hotkeys": [
+      {
+        "token": "translate-selection",
+        "title": "翻译热键",
+        "action": "open-selection",
+        "configKey": "hotkeyCombo",
+        "enabledKey": "hotkeyEnabled",
+        "default": "option+d"
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>开发工具</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- 顶栏：工具标签（鼠标点切，键盘焦点在原生搜索框）+ 粘贴 -->
+    <header class="topbar">
+      <nav class="tabs" id="tabs"></nav>
+      <button class="paste-btn" id="pasteBtn" title="读取剪贴板内容">⧉ 粘贴</button>
+    </header>
+
+    <!-- 独立窗口的输入区：面板内输入来自原生搜索框（本区隐藏），
+         脱窗/开窗后没有搜索栏，由它承接输入（宿主 container.change 控制显隐）。
+         随内容自动增高、✕ 一键清空、出现即聚焦 -->
+    <div class="inbar" id="inbar" hidden>
+      <textarea id="inputEditor" rows="1" placeholder="输入 / 粘贴内容，自动识别格式…" spellcheck="false"></textarea>
+      <button class="inbar-clear" id="inputClear" title="清空输入" hidden>✕</button>
+    </div>
+
+    <!-- 工具输出区 -->
+    <main class="output" id="output"></main>
+
+    <!-- 底部状态栏：输出区滚动时常驻可见，由当前工具填充（无内容自动隐藏） -->
+    <footer class="statusbar" id="statusbar" hidden></footer>
+  </div>
+
+  <script src="./hash.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

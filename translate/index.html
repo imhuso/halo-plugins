@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>翻译</title>
+    <style>
+      /* 配色全部走宿主注入的 --halo-* 变量（随主题/明暗自适应），不硬编码单一明暗 */
+      :root { color-scheme: light dark; }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        background: var(--halo-bg, transparent);
+        font-family: system-ui, -apple-system, "PingFang SC", sans-serif;
+        color: var(--halo-text, rgba(255, 255, 255, 0.92));
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+      }
+      /* 标准窗：原生标题栏在内容上方（标题 + 红绿灯关闭 + 右侧置顶 pin），网页只画输入以下 */
+      body { padding: 14px; }
+
+      .iconbtn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px; height: 26px;
+        border: none;
+        background: transparent;
+        color: var(--halo-muted, rgba(255, 255, 255, 0.5));
+        cursor: pointer;
+        border-radius: 7px;
+        padding: 0;
+        transition: color 0.12s, background 0.12s;
+      }
+      .iconbtn:hover { color: var(--halo-text); background: var(--halo-line, rgba(255, 255, 255, 0.1)); }
+      .iconbtn svg { width: 15px; height: 15px; display: block; }
+
+      /* 输入区 */
+      .inputwrap {
+        position: relative;
+        border-radius: 13px;
+        background: var(--halo-fill, rgba(255, 255, 255, 0.05));
+        border: 1px solid var(--halo-line, rgba(255, 255, 255, 0.08));
+        padding: 12px 12px 38px;
+        transition: border-color 0.15s;
+      }
+      .inputwrap:focus-within { border-color: color-mix(in srgb, var(--halo-accent) 40%, var(--halo-line)); }
+      #input {
+        width: 100%;
+        min-height: 56px;
+        max-height: 180px;
+        resize: none;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: var(--halo-text, rgba(255, 255, 255, 0.95));
+        font-size: 13px;
+        line-height: 1.5;
+        font-family: inherit;
+        user-select: text;
+      }
+      #input::placeholder { color: var(--halo-muted, rgba(255, 255, 255, 0.35)); }
+      .inputtools {
+        position: absolute;
+        left: 8px; bottom: 7px;
+        display: flex;
+        gap: 2px;
+      }
+
+      /* 语向条 */
+      .langbar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin: 9px 0 9px;
+      }
+      .langsel {
+        appearance: none;
+        -webkit-appearance: none;
+        border: 1px solid var(--halo-line, rgba(255, 255, 255, 0.1));
+        background: var(--halo-fill, rgba(255, 255, 255, 0.045));
+        color: var(--halo-text, rgba(255, 255, 255, 0.9));
+        font-size: 12px;
+        font-family: inherit;
+        padding: 6px 12px;
+        border-radius: 9px;
+        cursor: pointer;
+        flex: 1 1 0;
+        text-align: center;
+        text-align-last: center;
+        transition: border-color 0.12s, background 0.12s;
+      }
+      .langsel:hover { border-color: var(--halo-line, rgba(255, 255, 255, 0.2)); }
+      .swap { flex: 0 0 auto; }
+      .langbar .spin {
+        position: absolute; right: 18px;
+        width: 12px; height: 12px;
+        border: 1.5px solid var(--halo-line, rgba(255, 255, 255, 0.18));
+        border-top-color: var(--halo-accent, #7aa2f7);
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+      .langwrap { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      /* 引擎结果卡（手风琴）：提供者名为标题常驻在上，译文在下；有结果展开、无结果收起 */
+      .cards { display: flex; flex-direction: column; gap: 4px; }
+      .loading-state {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px;
+        border-radius: 11px;
+        background: color-mix(in srgb, var(--halo-text, #fff) 3%, transparent);
+        border: 1px solid var(--halo-line, rgba(255, 255, 255, 0.08));
+      }
+      .loading-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 20px;
+        color: var(--halo-muted, rgba(255, 255, 255, 0.55));
+      }
+      .loading-spin {
+        width: 14px;
+        height: 14px;
+        border: 1.5px solid var(--halo-line, rgba(255, 255, 255, 0.18));
+        border-top-color: var(--halo-accent, #7aa2f7);
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        flex: 0 0 auto;
+      }
+      .loading-title {
+        color: var(--halo-text, rgba(255, 255, 255, 0.9));
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+      .loading-sub {
+        margin-left: auto;
+        min-width: 0;
+        max-width: 45%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        text-align: right;
+        font-size: 11px;
+        color: var(--halo-muted, rgba(255, 255, 255, 0.48));
+      }
+      .skeleton {
+        position: relative;
+        overflow: hidden;
+        border-radius: 9px;
+        background: color-mix(in srgb, var(--halo-text, #fff) 4%, transparent);
+        border: 1px solid color-mix(in srgb, var(--halo-text, #fff) 4%, transparent);
+        padding: 9px 10px;
+      }
+      .skeleton::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        transform: translateX(-100%);
+        background: linear-gradient(
+          90deg,
+          transparent,
+          color-mix(in srgb, var(--halo-text, #fff) 8%, transparent),
+          transparent
+        );
+        animation: shimmer 1.15s ease-in-out infinite;
+      }
+      .skeleton-row {
+        height: 8px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--halo-text, #fff) 8%, transparent);
+      }
+      .skeleton-row + .skeleton-row { margin-top: 8px; }
+      .skeleton-row.short { width: 36%; }
+      .skeleton-row.long { width: 74%; }
+      @keyframes shimmer { to { transform: translateX(100%); } }
+      .card {
+        border-radius: 11px;
+        background: color-mix(in srgb, var(--halo-text, #fff) 3%, transparent);
+        border: 1px solid transparent;
+        overflow: hidden;
+        transition: background 0.18s, border-color 0.18s, opacity 0.18s;
+      }
+      .card:hover { background: color-mix(in srgb, var(--halo-text, #fff) 6%, transparent); }
+      .card.primary {
+        background: color-mix(in srgb, var(--halo-accent) 6%, transparent);
+        border-color: color-mix(in srgb, var(--halo-accent) 13%, transparent);
+      }
+      /* 未返回的引擎：仅留标题 + 压暗，不与成功结果争视线，悬浮才提亮 */
+      .card.fail { opacity: 0.5; }
+      .card.fail:hover { opacity: 1; }
+
+      /* 标题行：软色点 + 提供者名（+未返回状态）+ 悬浮朗读 + 淡箭头 */
+      .head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px 3px;
+        cursor: pointer;
+        user-select: none;
+      }
+      .card.collapsed .head { padding: 7px 12px; }
+      .dot { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto; }
+      .dot.fail { background: var(--halo-muted, rgba(255, 255, 255, 0.4)); }
+      /* 提供者名：克制的小标签，让译文当主角 */
+      .name {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0;
+        color: color-mix(in srgb, var(--halo-text, #fff) 48%, transparent);
+      }
+      .card.fail .name { color: var(--halo-muted, rgba(255, 255, 255, 0.5)); }
+      .status { font-size: 10.5px; color: var(--halo-muted, rgba(255, 255, 255, 0.5)); opacity: 0.7; }
+      .metaright { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+      /* 折叠箭头：平时不显，悬浮才淡淡浮现的细箭头；失败收起的卡留一丝淡影提示可展开 */
+      .caret {
+        display: flex;
+        color: var(--halo-muted, rgba(255, 255, 255, 0.4));
+        opacity: 0;
+        transition: transform 0.2s, opacity 0.14s;
+      }
+      .card:hover .caret { opacity: 0.45; }
+      .caret svg { width: 10px; height: 10px; }
+      .card.collapsed .caret { transform: rotate(-90deg); opacity: 0.3; }
+      .card.collapsed:hover .caret { opacity: 0.55; }
+      .speak {
+        width: 21px; height: 21px;
+        opacity: 0;
+        transition: opacity 0.14s, color 0.12s, background 0.12s;
+      }
+      .card:hover .speak { opacity: 0.6; }
+      .card:hover .speak:hover { opacity: 1; }
+      .speak svg { width: 13px; height: 13px; }
+
+      /* 译文（标题下方的内容）：常规正文字号，长文本也紧凑；点整块即复制 */
+      .tr {
+        padding: 0 12px 9px;
+        font-size: 12px;
+        line-height: 1.55;
+        color: var(--halo-text, rgba(255, 255, 255, 0.95));
+        white-space: pre-wrap;
+        word-break: break-word;
+        user-select: text;
+        cursor: pointer;
+      }
+      .card.collapsed .tr { display: none; }
+      .tr.copied { animation: copyflash 0.55s ease; }
+      @keyframes copyflash {
+        0%, 100% { color: var(--halo-text, rgba(255, 255, 255, 0.95)); }
+        28% { color: var(--halo-accent, #7aa2f7); }
+      }
+      .card.fail .tr { font-size: 12px; line-height: 1.5; color: var(--halo-danger, #f7768e); cursor: default; }
+
+      /* 空态 / 提示 */
+      .hint {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 11px;
+        padding: 38px 0 32px;
+        color: var(--halo-muted, rgba(255, 255, 255, 0.45));
+      }
+      .hint svg { width: 32px; height: 32px; opacity: 0.38; }
+      .hint .sub { font-size: 12.5px; opacity: 0.9; }
+    </style>
+  </head>
+  <body>
+    <div class="inputwrap">
+      <textarea id="input" placeholder="输入或粘贴要翻译的文本…" rows="2"></textarea>
+      <div class="inputtools">
+        <button id="speakSrc" class="iconbtn" title="朗读原文">
+          <span class="ico" data-icon="volume-2"></span>
+        </button>
+        <button id="copySrc" class="iconbtn" title="复制原文">
+          <span class="ico" data-icon="copy"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="langbar">
+      <div class="langwrap">
+        <select id="from" class="langsel"></select>
+        <button id="swap" class="iconbtn swap" title="互换语向">
+          <span class="ico" data-icon="arrow-right-left"></span>
+        </button>
+        <select id="to" class="langsel"></select>
+        <span id="spin" class="spin" style="display:none"></span>
+      </div>
+    </div>
+
+    <div id="cards" class="cards"></div>
+
+    <script>
+      const halo = window.halo;
+      const $ = (id) => document.getElementById(id);
+      const input = $("input"), cards = $("cards"), spin = $("spin");
+      const fromSel = $("from"), toSel = $("to");
+      // 用共享图标库渲染静态 [data-icon] 占位（与剪贴板等插件统一）
+      document.querySelectorAll("[data-icon]").forEach((e) => { e.innerHTML = halo.icon(e.dataset.icon); });
+
+      // 语言：内部码 → {名, 旗, TTS 的 BCP-47}
+      const LANGS = [
+        { code: "zh-Hans", name: "简体中文", flag: "🇨🇳", bcp: "zh-CN" },
+        { code: "zh-Hant", name: "繁體中文", flag: "🇭🇰", bcp: "zh-TW" },
+        { code: "en", name: "English", flag: "🇬🇧", bcp: "en-US" },
+        { code: "ja", name: "日本語", flag: "🇯🇵", bcp: "ja-JP" },
+        { code: "ko", name: "한국어", flag: "🇰🇷", bcp: "ko-KR" },
+        { code: "fr", name: "Français", flag: "🇫🇷", bcp: "fr-FR" },
+        { code: "de", name: "Deutsch", flag: "🇩🇪", bcp: "de-DE" },
+        { code: "es", name: "Español", flag: "🇪🇸", bcp: "es-ES" },
+        { code: "ru", name: "Русский", flag: "🇷🇺", bcp: "ru-RU" },
+      ];
+      const bcpOf = (c) => (LANGS.find((l) => l.code === c) || {}).bcp || c;
+
+      // 填充语向下拉：源含「自动检测」；目标为具体语种
+      fromSel.add(new Option("🌐 自动检测", "auto"));
+      LANGS.forEach((l) => fromSel.add(new Option(`${l.flag} ${l.name}`, l.code)));
+      LANGS.forEach((l) => toSel.add(new Option(`${l.flag} ${l.name}`, l.code)));
+      fromSel.value = "auto";
+      toSel.value = "zh-Hans";
+
+      // 引擎软色点（淡彩，克制不抢译文）
+      const ENGINE_COLOR = {
+        通用翻译: "#e88a7d",
+        交互翻译: "#6b8af0",
+        短句翻译: "#4fb3a3",
+        AI: "#a78bdb",
+        自定义: "#9aa3af",
+      };
+      const colorFor = (n) => ENGINE_COLOR[n] || "#9aa3af";
+
+      let seq = 0, debounceTimer = null, lastText = "";
+      let collapsed = {}; // 引擎名 → 用户手动折叠覆盖（每次新翻译清空，回到"成功展开/失败折叠"默认）
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, (m) =>
+          ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      }
+
+      function reportHeight() {
+        requestAnimationFrame(() => {
+          const h = Math.ceil(document.body.scrollHeight) + 2;
+          if (halo && halo.resize) halo.resize(h);
+        });
+      }
+
+      const SVG_SPEAK = halo.icon("volume-2");
+      const SVG_CHEV = halo.icon("chevron-down");
+      const SVG_GLOBE = halo.icon("globe", { size: 32 });
+
+      // ---- TTS（WebView 自带 Web Speech）----
+      function speak(text, code) {
+        if (!text || !window.speechSynthesis) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = bcpOf(code);
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      async function copyText(text) {
+        try {
+          await halo.clipboard.write({ text });
+          if (halo.toast) halo.toast("success", "已复制译文");
+        } catch (e) {
+          if (halo.toast) halo.toast("error", "复制失败");
+        }
+      }
+
+      function renderHint(text) {
+        cards.innerHTML = '<div class="hint">' + SVG_GLOBE + '<div class="sub">' + esc(text) + "</div></div>";
+        reportHeight();
+      }
+
+      function renderLoading(text) {
+        const sample = esc(text.length > 18 ? text.slice(0, 18) + "…" : text);
+        cards.innerHTML =
+          '<div class="loading-state">' +
+          '<div class="loading-head">' +
+          '<span class="loading-spin"></span>' +
+          '<span class="loading-title">正在翻译</span>' +
+          '<span class="loading-sub">' + sample + "</span>" +
+          "</div>" +
+          '<div class="skeleton"><div class="skeleton-row short"></div><div class="skeleton-row long"></div></div>' +
+          '<div class="skeleton"><div class="skeleton-row short"></div><div class="skeleton-row long"></div></div>' +
+          "</div>";
+        reportHeight();
+      }
+
+      function cardHTML(t, isPrimary) {
+        const isFail = !!t.error || !t.text;
+        // 默认：成功展开、未返回收起；用户手动点过标题则以其选择为准
+        const userSet = collapsed[t.engine];
+        const isCollapsed = userSet === undefined ? isFail : userSet;
+        const cls =
+          "card" + (isPrimary && !isFail ? " primary" : "") +
+          (isCollapsed ? " collapsed" : "") + (isFail ? " fail" : "");
+        const dot = isFail
+          ? '<span class="dot fail"></span>'
+          : '<span class="dot" style="background:' + colorFor(t.engine) + '"></span>';
+        const status = isFail ? '<span class="status">未返回</span>' : "";
+        const speak = isFail
+          ? ""
+          : '<button class="iconbtn speak" data-speak="' + esc(t.text) + '" title="朗读译文">' + SVG_SPEAK + "</button>";
+        // 标题行：提供者名常驻在上
+        const head =
+          '<div class="head" data-toggle="' + esc(t.engine) + '">' +
+          dot + '<span class="name">' + esc(t.engine) + "</span>" + status +
+          '<span class="metaright">' + speak + '<span class="caret">' + SVG_CHEV + "</span></span>" +
+          "</div>";
+        // 内容行：译文（或错误详情），收起时隐藏
+        const tr = isFail
+          ? '<div class="tr">' + esc(t.error || "未返回译文") + "</div>"
+          : '<div class="tr" data-copy="' + esc(t.text) + '">' + esc(t.text) + "</div>";
+        return '<div class="' + cls + '">' + head + tr + "</div>";
+      }
+
+      let curTarget = "zh-Hans";
+
+      function render(data) {
+        const list = data.translations || [];
+        const ok = list.filter((t) => t.text && !t.error);
+        const failed = list.filter((t) => t.error);
+        if (!ok.length && !failed.length) {
+          renderHint("没有可用的翻译引擎，在设置里开启");
+          return;
+        }
+        curTarget = (data.target && data.target.lang) || curTarget;
+        let html = "";
+        ok.forEach((t, i) => { html += cardHTML(t, i === 0); });
+        failed.forEach((t) => { html += cardHTML(t, false); });
+        cards.innerHTML = html;
+        bindCards();
+        reportHeight();
+      }
+
+      function bindCards() {
+        // 点标题行（避开朗读按钮）→ 折叠/展开
+        cards.querySelectorAll(".head[data-toggle]").forEach((h) => {
+          h.addEventListener("click", (e) => {
+            if (e.target.closest(".speak")) return;
+            const name = h.getAttribute("data-toggle");
+            const card = h.parentElement;
+            const nowCollapsed = !card.classList.contains("collapsed");
+            collapsed[name] = nowCollapsed;
+            card.classList.toggle("collapsed", nowCollapsed);
+            reportHeight();
+          });
+        });
+        // 点译文整块 → 复制（轻闪反馈，不靠小图标）
+        cards.querySelectorAll(".tr[data-copy]").forEach((b) => {
+          b.addEventListener("click", () => {
+            copyText(b.getAttribute("data-copy"));
+            b.classList.remove("copied");
+            void b.offsetWidth; // 重置动画
+            b.classList.add("copied");
+          });
+        });
+        // 朗读译文
+        cards.querySelectorAll(".speak[data-speak]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            speak(btn.getAttribute("data-speak"), curTarget);
+          });
+        });
+      }
+
+      async function translate() {
+        const text = input.value.trim();
+        if (!text) { renderHint("输入或粘贴要翻译的文本…"); return; }
+        collapsed = {}; // 新一轮翻译：回到默认折叠态（成功展开 / 失败折叠）
+        const mine = ++seq;
+        spin.style.display = "block";
+        renderLoading(text);
+        try {
+          const from = fromSel.value, to = toSel.value;
+          const data = await halo.plugin.request("actions.translate", { text, from, to });
+          if (mine !== seq) return;
+          render(data);
+        } catch (e) {
+          if (mine !== seq) return;
+          renderHint("翻译失败：" + ((e && e.message) || e));
+        } finally {
+          if (mine === seq) { spin.style.display = "none"; }
+        }
+      }
+
+      function onInput() {
+        const text = input.value.trim();
+        if (text === lastText) return;
+        lastText = text;
+        clearTimeout(debounceTimer);
+        if (!text) { seq++; spin.style.display = "none"; renderHint("输入或粘贴要翻译的文本…"); return; }
+        debounceTimer = setTimeout(translate, 300);
+      }
+
+      // 自适应输入框高度
+      function autoGrow() {
+        input.style.height = "auto";
+        input.style.height = Math.min(input.scrollHeight, 180) + "px";
+        reportHeight();
+      }
+
+      // ---- 事件绑定 ----
+      input.addEventListener("input", () => { autoGrow(); onInput(); });
+      input.addEventListener("keydown", (e) => {
+        // Enter（或 ⌘Enter）立即翻译；Shift+Enter 换行
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          clearTimeout(debounceTimer);
+          translate();
+        }
+      });
+      $("swap").addEventListener("click", () => {
+        // 互换：源若 auto 用当前目标，目标用原源（auto→具体）
+        const f = fromSel.value, t = toSel.value;
+        fromSel.value = (f === "auto") ? t : f;
+        toSel.value = (f === "auto") ? curTarget : f;
+        if (input.value.trim()) translate();
+      });
+      fromSel.addEventListener("change", () => { if (input.value.trim()) translate(); });
+      toSel.addEventListener("change", () => { if (input.value.trim()) translate(); });
+      $("speakSrc").addEventListener("click", () => speak(input.value.trim(), fromSel.value === "auto" ? "zh-Hans" : fromSel.value));
+      $("copySrc").addEventListener("click", () => { const t = input.value.trim(); if (t) copyText(t); });
+
+      // 置顶（pin）走原生标题栏按钮，网页不再自管
+
+      // ESC 关窗
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { e.preventDefault(); if (halo) halo.close(); }
+      });
+
+      // ---- 宿主事件 ----
+      if (halo) {
+        // seed：热键带选区 → 自动填入并翻译；空 → 空窗等输入并聚焦
+        halo.on("seed", (p) => {
+          const text = (p && p.text) || "";
+          input.value = text;
+          lastText = "";
+          autoGrow();
+          if (text.trim()) { onInput(); } else { renderHint("输入或粘贴要翻译的文本…"); }
+          setTimeout(() => input.focus(), 30);
+        });
+        halo.on("activate", () => setTimeout(() => input.focus(), 30));
+        renderHint("输入或粘贴要翻译的文本…");
+        setTimeout(() => input.focus(), 50);
+      } else {
+        renderHint("未在 Halo 中运行");
+      }
+    </script>
+  </body>
+</html>

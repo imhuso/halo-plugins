@@ -1,0 +1,174 @@
+{
+  "name": "com.imhuso.halo.screen-studio",
+  "displayName": "截图工作台",
+  "version": "1.0.2",
+  "description": "截图、录屏、标注编辑、贴图与网页长截图",
+  "author": "Halo",
+  "command": "node",
+  "args": [
+    "backend.js"
+  ],
+  "placeholder": "搜索截图动作，或输入网页地址生成长截图",
+  "permissions": [
+    "capture",
+    "hotkeys",
+    "open",
+    "status"
+  ],
+  "config": [
+    {
+      "key": "copyByDefault",
+      "type": "boolean",
+      "label": "截图后复制到剪贴板",
+      "default": true
+    },
+    {
+      "key": "openEditor",
+      "type": "boolean",
+      "label": "截图后打开标注编辑器",
+      "default": true
+    },
+    {
+      "key": "autoSave",
+      "type": "boolean",
+      "label": "自动保存截图",
+      "description": "保存到 ~/Documents/Halo/截图，可在结果编辑器里另存",
+      "default": false
+    },
+    {
+      "key": "saveDirectory",
+      "type": "path",
+      "label": "截图保存目录",
+      "description": "留空使用默认目录，点击右侧按钮选择目录",
+      "placeholder": "~/Documents/Halo/截图",
+      "pathKind": "directory",
+      "default": ""
+    },
+    {
+      "key": "areaHotkeyEnabled",
+      "type": "boolean",
+      "label": "启用区域截图热键 ⌥⌘A",
+      "default": true
+    },
+    {
+      "key": "areaHotkey",
+      "type": "hotkey",
+      "label": "区域截图快捷键",
+      "description": "点击右侧键帽后按下新的全局快捷键",
+      "default": "option+command+a"
+    },
+    {
+      "key": "recordHotkeyEnabled",
+      "type": "boolean",
+      "label": "启用录屏热键 ⌃⌥⇧R",
+      "default": true
+    },
+    {
+      "key": "recordHotkey",
+      "type": "hotkey",
+      "label": "录屏快捷键",
+      "description": "点击右侧键帽后按下新的全局快捷键",
+      "default": "control+option+shift+r"
+    },
+    {
+      "key": "webMaxHeight",
+      "type": "number",
+      "label": "网页长截图最大高度",
+      "description": "像素高度上限，过长页面会截到此高度",
+      "default": 14000,
+      "min": 3000,
+      "max": 30000,
+      "step": 1000
+    }
+  ],
+  "capabilities": {
+    "actions": [
+      {
+        "name": "area",
+        "title": "区域截图",
+        "handler": "area"
+      },
+      {
+        "name": "fullscreen",
+        "title": "全屏截图",
+        "handler": "fullscreen"
+      },
+      {
+        "name": "delayed-area",
+        "title": "延时区域截图",
+        "handler": "delayed-area"
+      },
+      {
+        "name": "pin-clipboard",
+        "title": "贴出剪贴板图片",
+        "handler": "pin-clipboard"
+      },
+      {
+        "name": "edit-clipboard",
+        "title": "编辑剪贴板图片",
+        "handler": "edit-clipboard"
+      },
+      {
+        "name": "record-toggle",
+        "title": "开始或停止录屏",
+        "handler": "record-toggle"
+      },
+      {
+        "name": "record-fullscreen",
+        "title": "全屏录屏",
+        "handler": "record-fullscreen"
+      },
+      {
+        "name": "webpage",
+        "title": "网页长截图",
+        "handler": "webpage"
+      },
+      {
+        "name": "reveal-recording",
+        "title": "打开录屏目录",
+        "handler": "reveal-recording"
+      }
+    ],
+    "providers": [
+      {
+        "name": "query",
+        "title": "截图动作搜索",
+        "type": "search",
+        "keywords": [
+          "shot",
+          "screenshot",
+          "capture",
+          "record",
+          "screen",
+          "截图",
+          "截屏",
+          "录屏",
+          "贴图",
+          "长截图",
+          "网页截图",
+          "jietu",
+          "luping"
+        ],
+        "handler": "query"
+      }
+    ],
+    "hotkeys": [
+      {
+        "token": "area",
+        "title": "区域截图热键",
+        "action": "area",
+        "configKey": "areaHotkey",
+        "enabledKey": "areaHotkeyEnabled",
+        "default": "option+command+a"
+      },
+      {
+        "token": "record",
+        "title": "录屏热键",
+        "action": "record-toggle",
+        "configKey": "recordHotkey",
+        "enabledKey": "recordHotkeyEnabled",
+        "default": "control+option+shift+r"
+      }
+    ]
+  }
+}

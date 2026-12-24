@@ -1,0 +1,73 @@
+{
+  "name": "com.imhuso.halo.taskbar",
+  "displayName": "任务栏",
+  "version": "2.0.0",
+  "description": "支持底部、左侧与右侧的原生玻璃任务栏：窗口分组、固定应用、抽屉、文件夹堆栈、中转站与废纸篓",
+  "author": "Halo",
+  "command": "node",
+  "args": ["dist/backend.cjs"],
+  "placeholder": "任务栏：搜索窗口或动作",
+  "permissions": ["windows", "edgebar", "window", "hotkeys", "apps", "open", "dock", "launcher", "loginItem", "files", "trash", "selection", "menu"],
+  "fileRoots": ["~/Downloads", "~/Desktop", "~/Documents"],
+  "ui": {
+    "height": 420,
+    "minHeight": 320,
+    "maxHeight": 640,
+    "transparent": true
+  },
+  "config": [
+    { "key": "mode", "type": "select", "label": "多显示器", "default": "auto",
+      "description": "自动：多屏时每屏一栏；跟随指针：单栏跟随所在屏；固定：使用任务栏右键选定的显示器",
+      "options": [ { "value": "auto", "label": "自动（多屏时每屏一栏）" }, { "value": "pointer", "label": "跟随指针（单栏）" }, { "value": "perDisplay", "label": "每屏一栏" }, { "value": "pinned", "label": "固定在一块屏" } ] },
+    { "key": "windowScope", "type": "select", "label": "每屏一栏时显示", "default": "display",
+      "description": "多块屏各有一条栏时，每条栏列出哪些窗口",
+      "options": [ { "value": "display", "label": "仅本屏的窗口（固定的 App 每条栏都有）" }, { "value": "all", "label": "所有屏幕的窗口" } ] },
+    { "key": "autoHide", "type": "boolean", "label": "自动隐藏", "description": "指针离开后收起，贴到屏幕底边再弹出（⌥⇧⌘D 临时切换）", "default": false },
+    { "key": "autoHideDelay", "type": "number", "label": "唤出延迟（秒）", "description": "自动隐藏时指针抵边停留多久才弹出", "default": 0.6, "min": 0, "max": 5, "step": 0.1 },
+    { "key": "revealOnEdge", "type": "boolean", "label": "抵边唤出", "description": "关闭后自动隐藏的任务栏不再因指针抵边弹出，只能用 ⌥⇧⌘D 或右键菜单切回常显", "default": true },
+    { "key": "height", "type": "number", "label": "栏高度", "description": "54 与系统 Dock 一致；图标、文字、间距、圆角随之等比缩放", "default": 54, "min": 32, "max": 120 },
+    { "key": "position", "type": "select", "label": "位置", "default": "bottom", "options": [{ "value": "bottom", "label": "底部" }, { "value": "left", "label": "左侧" }, { "value": "right", "label": "右侧" }] },
+    { "key": "windowAvoid", "type": "select", "label": "避让窗口", "default": "maximized", "options": [{ "value": "overlay", "label": "覆盖窗口" }, { "value": "maximized", "label": "仅避让最大化窗口" }, { "value": "all", "label": "避让所有窗口" }] },
+    { "key": "hideOnFullscreen", "type": "boolean", "label": "进入全屏前隐藏", "description": "避免原生全屏动画时任务栏闪烁", "default": true },
+    { "key": "showTitles", "type": "boolean", "label": "显示窗口标题", "description": "底部多窗口卡片显示标题；侧边栏通过悬停气泡显示名称", "default": true },
+    { "key": "hoverTips", "type": "boolean", "label": "悬停显示名称", "description": "指针停在卡片或抽屉按钮上时显示名称气泡", "default": true },
+    { "key": "showBadges", "type": "boolean", "label": "显示应用未读角标", "description": "每 5 秒读取系统 Dock 角标，需要辅助功能权限", "default": true },
+    { "key": "messagingApps", "type": "list", "label": "常驻消息应用", "description": "这些应用未运行时也保留在栏上；移除条目可取消常驻", "addLabel": "添加应用",
+      "default": [{ "bundleId": "com.tencent.xinWeChat" }, { "bundleId": "com.tencent.WeWorkMac" }, { "bundleId": "com.tencent.qq" }, { "bundleId": "ru.keepcoder.Telegram" }],
+      "itemFields": [{ "key": "bundleId", "type": "string", "label": "应用 Bundle ID", "default": "" }] },
+    { "key": "nthHotkeys", "type": "boolean", "label": "⌥1…⌥9 切换第 N 张卡", "default": true },
+    { "key": "showShelf", "type": "boolean", "label": "显示中转站", "description": "文件区里暂存文件引用的中转站；关闭后已暂存的引用保留，重新打开即恢复", "default": true },
+    { "key": "shelfAutoRemove", "type": "boolean", "label": "拖出成功后移出中转站", "description": "宿主提供拖放完成结果时生效；按住 Option 拖出保留。当前宿主不提供完成结果，因此保留引用", "default": true },
+    { "key": "showTrash", "type": "boolean", "label": "显示废纸篓", "description": "文件区最右侧的废纸篓：拖入移到废纸篓，右键清倒", "default": true },
+    { "key": "folderOpenApp", "type": "string", "label": "打开文件夹使用的应用", "description": "应用 bundle id；留空使用系统默认应用。也用于打开文件所在目录。", "default": "" },
+    { "key": "pinnedFolders", "type": "list", "label": "固定文件夹", "description": "文件区的文件夹堆栈；也可在文件区右键添加 / 移除、切换显示形式", "addLabel": "添加文件夹",
+      "default": [ { "path": "~/Downloads", "view": "auto" } ],
+      "itemFields": [
+        { "key": "path", "type": "path", "pathKind": "directory", "label": "文件夹", "default": "" },
+        { "key": "view", "type": "select", "label": "显示形式", "default": "auto",
+          "options": [ { "value": "auto", "label": "自动" }, { "value": "fan", "label": "扇形" }, { "value": "grid", "label": "网格" }, { "value": "list", "label": "列表" } ] }
+      ] }
+  ],
+  "capabilities": {
+    "actions": [
+      { "name": "selection-update", "title": "更新任务栏选区项目", "handler": "selection-update" },
+      { "name": "focus-nth", "title": "切换到第 N 张卡", "handler": "focus-nth" },
+      { "name": "toggle-autohide", "title": "切换常显 / 自动隐藏", "handler": "toggle-autohide" },
+      { "name": "focus-window", "title": "切换到窗口", "handler": "focus-window" },
+      { "name": "use-window", "title": "记录窗口使用", "handler": "use-window" }
+    ],
+    "selectionActions": [
+      { "name": "selection", "title": "任务栏选区动作", "handler": "selection", "kinds": ["filePath"] }
+    ],
+    "providers": [
+      { "name": "query", "title": "任务栏窗口搜索", "type": "search",
+        "keywords": ["taskbar", "tb", "任务栏", "rwl"], "handler": "query" }
+    ],
+    "views": [
+      { "name": "bar", "title": "任务栏", "entry": "dist/index.html" }
+    ],
+    "background": [
+      { "name": "main", "title": "任务栏常驻" }
+    ]
+  }
+}

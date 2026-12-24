@@ -1,0 +1,11 @@
+// 内联 SVG（文件区 / 堆栈的类型占位与线稿图标）。
+export const FOLDER_SVG = '<svg viewBox="0 0 48 48"><path d="M5 14a4 4 0 0 1 4-4h9l4 4h17a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="#5ac8fa"/><path d="M5 20h38v16a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="#32ade6"/></svg>';
+export const STASH_SVG = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 28l5-14h22l5 14"/><path d="M8 28h10l1 4h10l1-4h10v9a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z"/></svg>';
+export const TRASH_SVG = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14h28M19 14v-3h10v3M13 14l2 25a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3l2-25"/></svg>';
+export const STACK_FOLDER_SVG = '<svg viewBox="0 0 64 64"><path d="M6 17a5 5 0 0 1 5-5h14l6 6h22a5 5 0 0 1 5 5v27a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5z" fill="#4aa3ee"/><path d="M6 26a5 5 0 0 1 5-5h42a5 5 0 0 1 5 5v22a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5z" fill="#7cc4ff"/></svg>';
+export const STACK_DOC_SVG = '<svg viewBox="0 0 64 64"><path d="M14 8a4 4 0 0 1 4-4h20l14 14v38a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z" fill="#eceef2"/><path d="M38 4l14 14H42a4 4 0 0 1-4-4z" fill="#c4c8d0"/></svg>';
+export const OPEN_GLYPH = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5a1.5 1.5 0 0 1 1.5-1.5H6l1.2 1.4h5.3A1.5 1.5 0 0 1 14 6.9v4.6a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/></svg>';
+export const CHEVRON_SVG = '<svg viewBox="0 0 8 12" width="7" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 1.5 6.5 6 2 10.5"/></svg>';
+export const ELLIPSIS_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/></svg>';
+// Four rounded tiles share the file area's 48-point optical canvas and 2.5 stroke.
+export const DRAWER_SVG = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="7" y="7" width="14" height="14" rx="3.5"/><rect x="27" y="7" width="14" height="14" rx="3.5"/><rect x="7" y="27" width="14" height="14" rx="3.5"/><rect x="27" y="27" width="14" height="14" rx="3.5"/></svg>';

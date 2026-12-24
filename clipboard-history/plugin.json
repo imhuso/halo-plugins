@@ -1,0 +1,217 @@
+{
+  "name": "com.imhuso.halo.clipboard-history",
+  "displayName": "剪贴板",
+  "version": "1.0.3",
+  "description": "剪贴板历史：后台记录、时间分组、搜索、收藏、回车粘贴",
+  "author": "Halo",
+  "command": "node",
+  "args": [
+    "dist/backend.cjs"
+  ],
+  "mode": "search",
+  "ui": {
+    "height": 320,
+    "minHeight": 280,
+    "maxHeight": 520,
+    "placement": "bottom",
+    "detachable": true,
+    "transparent": true
+  },
+  "placeholder": "搜索剪贴板历史…",
+  "permissions": [
+    "clipboard",
+    "apps",
+    "hotkeys",
+    "launcher",
+    "plugins",
+    "status",
+    "banner"
+  ],
+  "config": [
+    {
+      "key": "maxItems",
+      "type": "number",
+      "label": "历史条数",
+      "description": "最多保留多少条文本历史",
+      "default": 300,
+      "min": 50,
+      "max": 500,
+      "step": 50
+    },
+    {
+      "key": "maxTextLength",
+      "type": "number",
+      "label": "单条最大字符数",
+      "description": "超过这个长度的文本不记录，避免大内容拖慢面板",
+      "default": 20000,
+      "min": 1000,
+      "max": 20000,
+      "step": 1000
+    },
+    {
+      "key": "pollInterval",
+      "type": "number",
+      "label": "监听间隔（秒）",
+      "description": "后台检查剪贴板变化的频率",
+      "default": 0.8,
+      "min": 0.3,
+      "max": 5,
+      "step": 0.1
+    },
+    {
+      "key": "preserveClipboardOnPaste",
+      "type": "boolean",
+      "label": "粘贴后恢复原剪贴板",
+      "description": "选择历史项粘贴时不把它长期留在系统剪贴板",
+      "default": false
+    },
+    {
+      "key": "hotkeyEnabled",
+      "type": "boolean",
+      "label": "启用全局热键",
+      "default": true
+    },
+    {
+      "key": "hotkeyCombo",
+      "type": "hotkey",
+      "label": "热键组合",
+      "description": "点击右侧键帽后按下新的全局快捷键",
+      "default": "command+shift+v"
+    }
+  ],
+  "capabilities": {
+    "actions": [
+      {
+        "name": "open",
+        "title": "打开剪贴板",
+        "handler": "open"
+      },
+      {
+        "name": "state",
+        "title": "读取剪贴板状态",
+        "handler": "state"
+      },
+      {
+        "name": "item",
+        "title": "读取剪贴板记录",
+        "handler": "item"
+      },
+      {
+        "name": "paste",
+        "title": "粘贴记录",
+        "handler": "paste"
+      },
+      {
+        "name": "pastePlain",
+        "title": "以纯文本粘贴记录",
+        "handler": "pastePlain"
+      },
+      {
+        "name": "pasteMany",
+        "title": "批量粘贴记录",
+        "handler": "pasteMany"
+      },
+      {
+        "name": "copy",
+        "title": "复制记录",
+        "handler": "copy"
+      },
+      {
+        "name": "copyImage",
+        "title": "复制图片",
+        "handler": "copyImage"
+      },
+      {
+        "name": "copyImagePath",
+        "title": "复制图片路径",
+        "handler": "copyImagePath"
+      },
+      {
+        "name": "pasteImage",
+        "title": "粘贴图片",
+        "handler": "pasteImage"
+      },
+      {
+        "name": "pasteImageTerminal",
+        "title": "粘贴终端图片引用",
+        "handler": "pasteImageTerminal"
+      },
+      {
+        "name": "pasteImagePath",
+        "title": "粘贴图片引用",
+        "handler": "pasteImagePath"
+      },
+      {
+        "name": "update",
+        "title": "更新记录",
+        "handler": "update"
+      },
+      {
+        "name": "togglePin",
+        "title": "切换收藏",
+        "handler": "togglePin"
+      },
+      {
+        "name": "delete",
+        "title": "删除记录",
+        "handler": "delete"
+      },
+      {
+        "name": "boardAdd",
+        "title": "新建分组",
+        "handler": "boardAdd"
+      },
+      {
+        "name": "boardRename",
+        "title": "重命名分组",
+        "handler": "boardRename"
+      },
+      {
+        "name": "boardRemove",
+        "title": "删除分组",
+        "handler": "boardRemove"
+      },
+      {
+        "name": "boardAssign",
+        "title": "分配到分组",
+        "handler": "boardAssign"
+      },
+      {
+        "name": "boardAssignMany",
+        "title": "批量分配到分组",
+        "handler": "boardAssignMany"
+      }
+    ],
+    "providers": [
+      {
+        "name": "query",
+        "title": "剪贴板历史搜索",
+        "type": "search",
+        "keywords": [
+          "clip",
+          "clipboard",
+          "paste",
+          "剪贴板",
+          "剪切板",
+          "粘贴板",
+          "历史"
+        ],
+        "handler": "query"
+      }
+    ],
+    "views": [
+      {
+        "name": "main",
+        "title": "剪贴板",
+        "entry": "dist/index.html",
+        "keys": ["delete"]
+      }
+    ],
+    "background": [
+      {
+        "name": "main",
+        "title": "监听剪贴板"
+      }
+    ]
+  }
+}

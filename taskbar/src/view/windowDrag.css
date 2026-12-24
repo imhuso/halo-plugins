@@ -1,0 +1,5 @@
+.strip.window-drop-target {
+  outline: 2px solid var(--drop-ring);
+  outline-offset: -2px;
+  background: var(--stash-glow);
+}

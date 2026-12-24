@@ -1,0 +1,73 @@
+{
+  "name": "com.imhuso.halo.keep-awake",
+  "displayName": "保持唤醒",
+  "version": "1.2.0",
+  "description": "快速切换防休眠，并通过 macOS 原生锁屏保护操作",
+  "author": "Halo",
+  "command": "node",
+  "args": [
+    "main.js"
+  ],
+  "permissions": [
+    "power",
+    "lockScreen",
+    "status"
+  ],
+  "capabilities": {
+    "actions": [
+      {
+        "name": "toggle",
+        "title": "切换防休眠",
+        "handler": "toggle"
+      },
+      {
+        "name": "awake-lock",
+        "title": "保持唤醒并锁屏",
+        "handler": "awake-lock"
+      },
+      {
+        "name": "lock",
+        "title": "锁屏",
+        "handler": "lock"
+      },
+      {
+        "name": "state",
+        "title": "读取防休眠状态",
+        "handler": "state"
+      },
+      {
+        "name": "lease",
+        "title": "申请或释放防休眠租约",
+        "handler": "lease",
+        "automationRole": "lease"
+      }
+    ],
+    "providers": [
+      {
+        "name": "query",
+        "title": "防休眠与锁屏",
+        "type": "search",
+        "keywords": [
+          "保持唤醒",
+          "防休眠",
+          "禁止休眠",
+          "锁屏",
+          "awake",
+          "caffeine",
+          "lock",
+          "xm",
+          "fxm",
+          "sp"
+        ],
+        "handler": "query",
+        "match": "(?i)^(xm|fxm|sp|防休眠|禁止休眠|锁屏|awake|lock)$"
+      }
+    ],
+    "background": [
+      {
+        "name": "main",
+        "title": "防休眠状态"
+      }
+    ]
+  }
+}

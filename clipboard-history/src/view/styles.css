@@ -1,0 +1,1888 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* 跟随宿主主题（--halo-*），浅/深各自调好；深色为默认兜底。 */
+  --bg: var(--halo-bg, #0d0e10);
+  --bg-top: var(--halo-bg-top, #15171a);
+  --fill: var(--halo-fill, rgba(255, 255, 255, 0.06));
+  --fill-strong: color-mix(in srgb, var(--fill) 78%, var(--text) 8%);
+  --line: var(--halo-line, rgba(255, 255, 255, 0.10));
+  --text: var(--halo-text, rgba(255, 255, 255, 0.92));
+  --muted: var(--halo-muted, rgba(255, 255, 255, 0.46));
+  --accent: var(--halo-accent, #8edbad);
+  --danger: var(--halo-danger, #e6857c);
+  --warning: var(--halo-warning, #e4bd6c);
+  --success: var(--halo-success, #78d79b);
+  /* 点缀色（深色主题取淡彩，配深玻璃底）；浅色主题在 :root.scheme-light 里整体压暗 */
+  --cyan: #76d8df;
+  --blue: #91bfff;
+  --rose: #e78aa0;
+  --purple: #a78bdb;
+  /* accent 色块上的字形色：深色主题 accent 偏亮→用墨字；浅色主题 accent 是墨色→在下方改白字 */
+  --on-accent: #08130d;
+  --soft-accent: color-mix(in srgb, var(--accent) 15%, transparent);
+  --soft-cyan: color-mix(in srgb, var(--cyan) 14%, transparent);
+  --soft-blue: color-mix(in srgb, var(--blue) 13%, transparent);
+  --soft-purple: color-mix(in srgb, var(--purple) 15%, transparent);
+  --soft-warning: color-mix(in srgb, var(--warning) 15%, transparent);
+  --soft-danger: color-mix(in srgb, var(--danger) 14%, transparent);
+  --soft-rose: color-mix(in srgb, var(--rose) 14%, transparent);
+  --surface: color-mix(in srgb, var(--bg-top) 86%, transparent);
+  --surface-strong: color-mix(in srgb, var(--bg-top) 92%, var(--bg));
+  --shadow-soft: rgba(0, 0, 0, 0.22);
+  /* 托盘底玻璃：从主题底色派生的半透明渐变——跟随宿主主题（含淡彩 tint），而非恒定一色。
+     浅/深由 --bg/--bg-top(=--halo-bg*) 自动决定，无需单独为浅色再写一份。 */
+  --tray-glass: linear-gradient(180deg,
+      color-mix(in srgb, var(--bg-top) 72%, transparent),
+      color-mix(in srgb, var(--bg) 82%, transparent));
+  --radius-row: 9px;
+  --radius-chip: 7px;
+  --radius-icon: 6px;
+  --radius-popover: 10px;
+  --radius-card: 13px;
+  /* 卡片圆角，对齐 Paste（比通用 row 更圆） */
+  /* 卡片底是不透明面板（对齐 Paste：壁纸不该从卡内透出来）；深色中性近黑，浅色在下方改白 */
+  --card-bg: #141414;
+  /* 卡片只保留柔和外投影，不画贴边的 1px 灰线。 */
+  --card-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  /* 卡片间距（对齐 Paste：24pt 节奏，时间线 gap 与内边距统一吃它） */
+  --card-gap: 24px;
+  /* 选中/多选用系统蓝描边（对齐 Paste，不随淡绿 accent 走） */
+  --select: #217aff;
+  --mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  color-scheme: var(--halo-scheme, dark);
+}
+
+/* 浅色主题（宿主 --halo-scheme=light，由 App 映射成 html.scheme-light）：
+   点缀色压暗成「墨彩」；卡片改白 + 明显投影浮起；托盘玻璃改浅，避免白卡贴白底"洗白"。 */
+:root.scheme-light {
+  --cyan: #0d7a82;
+  --blue: #2f63c4;
+  --rose: #bd3f63;
+  --purple: #6a4dac;
+  --on-accent: #ffffff;
+  --shadow-soft: rgba(0, 0, 0, 0.12);
+  --card-bg: #ffffff;
+  /* --tray-glass 不再单独写：已从 --bg/--bg-top 派生，浅色主题会自动跟随宿主浅底 */
+  --card-shadow: 0 12px 26px rgba(0, 0, 0, 0.10);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: transparent;
+  color: var(--text);
+  font: 13px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  /* WKWebView 必须带 -webkit- 前缀才生效；卡片等纯展示文字一律不可选中、不弹长按菜单 */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+/* 仅可编辑/可读取的输入区放开选择：预览编辑框、分组名输入、搜索框 */
+.peek-content,
+.peek-edit,
+.dlg-input,
+.search-input,
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* 视图根节点固定铺满视口：百分比高度链在 WKWebView 里可能落在 auto 高父级上而断裂，
+   导致 .shell 被内容撑高（空分组时背景只剩一条）。fixed+inset:0 不依赖父级高度，始终占满。 */
+#clipboard-history-root {
+  position: fixed;
+  inset: 0;
+}
+
+:root.session-resetting #clipboard-history-root {
+  visibility: hidden;
+}
+
+.shell {
+  position: relative;
+  height: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 48px minmax(0, 1fr);
+  overflow: hidden;
+  /* 默认（含容器未定 / 独立托盘 window）就用半透玻璃底：首屏即终态，避免收到 container.change 前
+     先显示不透明实底、再切玻璃造成的背景跳变（“主体色→灰”）。面板形态在下方改回实底。 */
+  background: var(--tray-glass);
+}
+
+/* 托盘形态：半透玻璃叠在窗口毛玻璃上——壁纸只在缝隙/边缘淡淡透出。
+   深色给深玻璃、浅色给浅玻璃（见 --tray-glass），保证卡片始终有对比、不"洗白"。 */
+.shell.window {
+  background: var(--tray-glass);
+}
+
+/* 嵌入启动器面板：用不透明实底（面板自身已有背景，内容区不该再透出壁纸） */
+.shell.panel {
+  border-radius: 0 0 16px 16px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--bg-top) 76%, transparent), var(--bg)),
+    var(--bg);
+}
+
+.top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 14px;
+}
+
+/* 搜索框 + 分类作为一组水平居中；操作按钮绝对定位到右侧不挤占中线 */
+.top-center {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  /* 不裁切：否则选中/悬浮 chip 的边框会被割掉 */
+  overflow: visible;
+}
+
+/* 默认收起为一颗图标，点击(聚焦)时丝滑横向展开（纯 CSS :focus-within，不重渲染）。
+   收起态是一颗「按钮」：手型光标，绝不因悬浮/光标移入而展开。 */
+.search {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 30px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  /* 收起态是一颗「按钮」：给淡底+描边保证放大镜在任意壁纸/玻璃下都稳定可见（之前纯透明底+半透图标偶尔看不清） */
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: var(--radius-row);
+  background: color-mix(in srgb, var(--fill) 84%, transparent);
+  overflow: hidden;
+  cursor: pointer;
+  transition: flex-basis 180ms ease,
+    width 180ms ease,
+    background 140ms ease, border-color 140ms ease;
+}
+
+.search:hover {
+  background: color-mix(in srgb, var(--fill) 100%, transparent);
+}
+
+.search:focus-within {
+  flex-basis: 268px;
+  width: 268px;
+  gap: 8px;
+  justify-content: flex-start;
+  padding: 0 5px 0 12px;
+  background: color-mix(in srgb, var(--fill) 100%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  cursor: text;
+}
+
+.shell.panel .search {
+  display: none;
+}
+
+.search-icon {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 提高对比：收起态图标是唯一可点目标，太淡会「看不见」 */
+  color: color-mix(in srgb, var(--text) 72%, transparent);
+  transition: color 200ms ease;
+}
+
+.search:focus-within .search-icon {
+  color: var(--accent);
+}
+
+.search-input {
+  /* 收起时彻底 0 宽 + 透明：不让 "搜索…" 占位符从图标旁露出来 */
+  flex: 0 0 0;
+  width: 0;
+  min-width: 0;
+  opacity: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  /* 收起态吞掉指针命中：悬浮不会把焦点落到这颗 0 宽 input 上而误触展开；
+     点击外层 label 仍能聚焦它（label 关联激活，不经指针命中），展开后再放开。 */
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.search:focus-within .search-input {
+  flex: 1 1 auto;
+  width: auto;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.search-input::placeholder {
+  color: color-mix(in srgb, var(--muted) 72%, transparent);
+}
+
+.boards {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  /* 上下留白：chip 悬浮微抬 + 选中边框不被横向滚动容器的隐式纵向裁切割掉 */
+  padding: 4px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.boards::-webkit-scrollbar {
+  display: none;
+}
+
+.icon-btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--fill) 84%, transparent);
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, transform 120ms ease, color 120ms ease;
+}
+
+/* 分类 chip：无背景、无边框，纯文字 + 色点 + 计数 */
+.chip {
+  appearance: none;
+  height: 28px;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-chip);
+  color: color-mix(in srgb, var(--text) 80%, transparent);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 130ms ease, background 130ms ease;
+}
+
+.chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip b {
+  min-width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  border-radius: 999px;
+  color: var(--muted);
+  font: 10px/1 var(--mono);
+}
+
+/* 悬浮：淡色药丸背景（不位移，仅作反馈） */
+.chip:hover {
+  color: color-mix(in srgb, var(--text) 92%, transparent);
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+
+/* 选中分组：中性灰半透药丸 + 白字（对齐 Paste，不染 accent 色） */
+.chip.active {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.chip.active b {
+  color: var(--text);
+}
+
+.chip.active:hover {
+  background: color-mix(in srgb, var(--text) 18%, transparent);
+}
+
+/* 分组色点（大一些） */
+.chip-dot {
+  flex: 0 0 auto;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  transition: width 200ms ease, height 200ms ease;
+}
+
+/* 「剪贴板」内置 chip 的时钟图标（替代色点）：色随 chip 文字色 */
+.chip-ico {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 搜索聚焦：分组收成「只剩色点」给搜索框让位（纯 CSS :focus-within） */
+.top-center:focus-within .chip-name,
+.top-center:focus-within .chip b,
+.top-center:focus-within .chip-add {
+  display: none;
+}
+
+.top-center:focus-within .chip,
+.top-center:focus-within .chip:hover {
+  padding: 0 4px;
+  gap: 0;
+  background: transparent;
+}
+
+.top-center:focus-within .chip-dot {
+  width: 13px;
+  height: 13px;
+}
+
+.top-center:focus-within .chip.active .chip-dot {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* 新建分组「＋」chip：纯图标 */
+.chip-add {
+  padding: 0 4px;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.top-actions {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-chip);
+  color: var(--muted);
+}
+
+.icon-btn:hover:not(:disabled) {
+  transform: none;
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  background: var(--soft-accent);
+}
+
+/* 无背景幽灵按钮（如右上「⋯ 更多」）：纯图标，悬浮只变色不加底/不位移 */
+.icon-btn.ghost {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+}
+
+.icon-btn.ghost:hover:not(:disabled) {
+  transform: none;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.timeline-wrap {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.timeline {
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  gap: var(--card-gap);
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* 竖直 16 让卡片在 320 托盘里算到 240pt(=参考 480px@2x)并填满高度；横向 24pt 间距 */
+  padding: 16px var(--card-gap);
+  scroll-padding-inline: var(--card-gap);
+  scroll-behavior: smooth;
+  /* 程序化滚动(选中进入可视区/滚轮转横向)平滑 */
+  overscroll-behavior-x: contain;
+}
+
+.timeline,
+.peek-content,
+.code-preview,
+.suggest,
+.fcol-list {
+  scrollbar-width: none;
+}
+
+.timeline::-webkit-scrollbar,
+.peek-content::-webkit-scrollbar,
+.code-preview::-webkit-scrollbar,
+.suggest::-webkit-scrollbar,
+.fcol-list::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* 卡片单元：就是正方形卡片本身（信息条已收进卡片内部） */
+.clip-cell {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--card-size, 200px);
+  height: 100%;
+  cursor: pointer;
+}
+
+/* 严格正方形：边长由 JS 按可用高度算出写入 --card-size；底部信息条绝对定位在卡片内 */
+.card {
+  position: relative;
+  width: var(--card-size, 200px);
+  height: var(--card-size, 200px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  /* 不透明面板（对齐 Paste：壁纸只在卡间隙/头部透出，卡内不透）+ 投影浮起（浅色尤其需要），卡底中性。 */
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+  transform-origin: center;
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 140ms ease, box-shadow 160ms ease;
+}
+
+/* 选中描边层画在最上层（z-index 高于绝对定位的来源图标），默认不显示细边框。 */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 0 0 0 var(--select);
+  opacity: 0;
+  pointer-events: none;
+  transition: box-shadow 160ms ease, opacity 160ms ease;
+}
+
+/* 选中(单选焦点)：系统蓝粗描边（对齐 Paste） */
+.clip-cell.active .card::after,
+.clip-cell.active:hover .card::after {
+  box-shadow: inset 0 0 0 3px var(--select);
+  opacity: 1;
+}
+
+/* 多选：同样用蓝描边表示（不再用对勾徽标） */
+.clip-cell.marked .card::after,
+.clip-cell.marked:hover .card::after {
+  box-shadow: inset 0 0 0 3px var(--select);
+  opacity: 1;
+}
+
+.clip-cell.drag-snapshot-source .card::after {
+  box-shadow: inset 0 0 0 0 var(--select);
+  opacity: 0;
+}
+
+/* 拖拽中：原卡留在原位不动（主 UI 不动），只是「复制」出一张半透明副本浮起跟随光标 */
+.clip-cell.drag-preparing,
+.clip-cell.drag-exporting {
+  cursor: copy;
+}
+
+.drag-floating-copy {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.72;
+  cursor: copy;
+  transform: scale(var(--drag-scale, 1));
+  transform-origin: center center;
+  transition: transform 170ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 150ms ease;
+  will-change: transform, opacity, left, top;
+}
+
+.drag-floating-copy.compact {
+  opacity: 0.64;
+}
+
+/* 多选拖拽：扑克牌扇形堆叠。后卡绕底部旋转「探」出，前卡正放压顶，右上角数量徽标。 */
+.drag-fan .fan-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 100%;
+}
+
+.drag-fan .fan-back-1 {
+  transform: rotate(-8deg) translateY(-3px);
+  opacity: 0.86;
+}
+
+.drag-fan .fan-back-2 {
+  transform: rotate(8deg) translateY(-3px);
+  opacity: 0.72;
+}
+
+.drag-fan .fan-front {
+  transform: rotate(0);
+}
+
+.mark-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-chip);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 1px 4px var(--shadow-soft);
+}
+
+/* 标题条：类型/时间竖排（左，定高两行）+ 与标题等高的来源 App 图标（右）；顶部微提亮模拟参考。
+   标题区高度由两行固定行高决定（确定值），不让图标用 height:100%+aspect-ratio 反推——那会与
+   父高互相依赖、被 WebKit 解成无界高度撑爆标题。 */
+.card-head {
+  min-width: 0;
+  flex: 0 0 auto;
+  height: 52px;
+  /* 定高标题区，图标与之等高、底部不越界 */
+  overflow: hidden;
+  /* 标题超出一律裁掉，绝不溢到正文 */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  /* 右侧留出绝对定位图标的宽度，标题不被压到图标下 */
+  padding: 0 60px 0 12px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--text) 5%, transparent), transparent);
+}
+
+/* 来源图标有色相：标题栏铺纯色（来源色），标题/时间转白字（参考样式）。无色相则保持上面的中性条。 */
+.clip-cell.tinted .card-head {
+  background: var(--card-accent);
+}
+
+.clip-cell.tinted .head-name {
+  color: #fff;
+}
+
+.clip-cell.tinted .head-time {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.head-type {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.head-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 780;
+  font-size: 14px;
+  line-height: 18px;
+  /* 默认主题文字色；有来源图标色相时由 JS titleColor() 内联成鲜艳可读的 HSL 覆盖（见 Timeline.tsx） */
+  color: var(--text);
+}
+
+.head-time {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 14px;
+  color: color-mix(in srgb, var(--text) 50%, transparent);
+}
+
+.head-right {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* 来源 App 图标：定宽盒紧贴卡片右上角，overflow 裁切——内层图放大裁掉 macOS 素材自带留白，
+   既占满右上角又不溢出到卡片内部。外角随卡片圆角被裁，只圆内侧角。 */
+.clip-cell .source-icon {
+  position: absolute;
+  /* 放大并贴齐右上角：右边/上边是直边铺满到卡边(右侧无圆角缺口)，只圆内侧(左上/左下)两角；
+     右上角由卡片自身 overflow 圆角裁切融合。描边(::after z5)盖其上保持卡片轮廓连续。底色填来源色不漏底。 */
+  top: 0;
+  right: 0;
+  z-index: 2;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border-radius: var(--radius-row) 0 0 var(--radius-row);
+  background: var(--card-accent);
+}
+
+.clip-cell .source-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* 放大让 App 图标本体底色铺满整盒（含圆角处）：图标自带底色盖住盒子圆角，右下/左下圆角不再漏出标题栏底色。 */
+  transform: scale(1.5);
+}
+
+/* 无图标/加载失败时的首字母回退块 */
+.clip-cell .source-icon.fallback {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--accent) 26%, var(--card-bg));
+  color: var(--text);
+  font-weight: 800;
+  font-size: 22px;
+}
+
+/* 缩略图都加载失败时的占位图标 */
+.thumb-missing {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.clip-cell .pin {
+  font-size: 12px;
+  color: var(--warning);
+}
+
+.card-body {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  /* 顶部与标题拉开距离不贴脸；底部留出绝对定位信息条的高度 */
+  padding: 9px 11px 30px;
+}
+
+.clip-cell.image .card-body,
+.clip-cell.color .card-body {
+  padding: 0;
+}
+
+.kind {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-chip);
+  border: 1px solid transparent;
+  font-weight: 820;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.kind.text {
+  color: var(--accent);
+  background: var(--soft-accent);
+  border-color: color-mix(in srgb, var(--accent) 23%, transparent);
+}
+
+.kind.multiline {
+  color: var(--cyan);
+  background: var(--soft-cyan);
+  border-color: color-mix(in srgb, var(--cyan) 23%, transparent);
+}
+
+.kind.link {
+  color: var(--blue);
+  background: var(--soft-blue);
+  border-color: color-mix(in srgb, var(--blue) 23%, transparent);
+}
+
+.kind.json,
+.kind.code {
+  color: var(--warning);
+  background: var(--soft-warning);
+  border-color: color-mix(in srgb, var(--warning) 24%, transparent);
+}
+
+.kind.email {
+  color: var(--rose);
+  background: var(--soft-rose);
+  border-color: color-mix(in srgb, var(--rose) 24%, transparent);
+}
+
+.kind.image {
+  color: var(--purple);
+  background: var(--soft-purple);
+  border-color: color-mix(in srgb, var(--purple) 26%, transparent);
+}
+
+.pin {
+  color: var(--warning);
+  font-size: 12px;
+}
+
+.text-preview,
+.link-preview {
+  min-width: 0;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--text) 88%, transparent);
+  font-size: 12.5px;
+  line-height: 1.48;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 7;
+  -webkit-box-orient: vertical;
+}
+
+/* 文本卡保留原始换行：复制时是几行，预览就按几行显示（与 -webkit-box 行夹取共存） */
+.text-preview {
+  white-space: pre-wrap;
+}
+
+/* 富文本卡（来自 IDE 等带配色源）：渲染消毒后的 HTML，保留行内颜色/粗细。
+   底色按源端配色亮度自适应——浅字配深底、深字配浅底——让任何来源的颜色都可读。 */
+.rich-preview {
+  min-width: 0;
+  height: 100%;
+  padding: 8px 10px;
+  /* 正文区内的内嵌片段面板（不负边距外溢，避免压住底部信息条） */
+  overflow: hidden;
+  font: 11.5px/1.5 var(--mono);
+  word-break: break-word;
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 9;
+  -webkit-box-orient: vertical;
+  border-radius: 8px;
+}
+
+.rich-preview.dark {
+  background: #1c1d21;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.rich-preview.light {
+  background: #fbfbfa;
+  color: rgba(20, 22, 26, 0.86);
+}
+
+.rich-preview * {
+  /* 源端字号/字体千差万别，统一吃卡片字号，只保留颜色等语义，避免撑破卡片；
+     行内底色一律抹掉，由 .rich-preview 的自适应底色统一兜底（防花花绿绿的选区底色） */
+  font-size: inherit !important;
+  line-height: inherit !important;
+  font-family: inherit !important;
+  background: transparent !important;
+}
+
+.link-preview {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  white-space: normal;
+  -webkit-line-clamp: initial;
+}
+
+.link-host {
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 7px;
+  border-radius: var(--radius-chip);
+  color: var(--blue);
+  background: var(--soft-blue);
+  font-size: 11px;
+}
+
+.link-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.code-preview {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--text) 88%, transparent);
+  font: 11px/1.48 var(--mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 卡片内底部信息条（绝对定位，属于卡片）：居中显示字数/尺寸/色值，右侧序号 */
+.card-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 12px 11px;
+  color: color-mix(in srgb, var(--text) 52%, transparent);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.foot-meta {
+  max-width: calc(100% - 36px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 序号：与主面板快选一致，按住快选修饰键超过延时后只显示前 9 张。 */
+.foot-ord {
+  position: absolute;
+  right: 12px;
+  display: block;
+  color: color-mix(in srgb, var(--text) 40%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 图片/颜色卡：信息条压在缩略图/纯色上，加底部暗渐变保证可读 */
+.clip-cell.image .card-foot,
+.clip-cell.color .card-foot {
+  background: linear-gradient(to top, color-mix(in srgb, var(--bg) 68%, transparent), transparent);
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.clip-cell.image .foot-ord,
+.clip-cell.color .foot-ord {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+kbd {
+  min-width: 22px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: var(--fill-strong);
+  color: var(--accent);
+  font: 10px/1 var(--mono);
+  text-align: center;
+}
+
+.muted {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.empty {
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.empty-mark {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-row);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  background: var(--soft-accent);
+  color: var(--accent);
+  font-weight: 820;
+}
+
+.empty-title {
+  color: var(--text);
+  font-weight: 720;
+}
+
+.empty-text {
+  max-width: 260px;
+  font-size: 12px;
+}
+
+.peek {
+  position: absolute;
+  inset: 0;
+  /* 卡片 .card::after(z5)/.source-icon(z2) 因祖先都不是层叠上下文被解析到根层级；
+     预览须显式高 z-index 才能盖住它们，否则卡片边框/来源图标会透到预览之上。 */
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  /* 托盘高度恒定，预览不撑高窗口：留小边距让浮层收在托盘内，绝不溢出/被裁 */
+  padding: 12px;
+  background: color-mix(in srgb, var(--bg) 34%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.peek-panel {
+  width: min(640px, calc(100% - 16px));
+  /* 充满可用高度（托盘减去 .peek 内边距），不再用固定 420/min-height 撑出窗口 */
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 52px minmax(0, 1fr);
+  border: 1px solid color-mix(in srgb, var(--line) 115%, transparent);
+  border-radius: var(--radius-popover);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--bg-top) 88%, transparent), color-mix(in srgb, var(--bg) 96%, transparent));
+  box-shadow: 0 16px 42px var(--shadow-soft);
+}
+
+.peek-head {
+  min-width: 0;
+  /* flex 而非定列 grid：文本预览右侧有「保存+关闭」两个按钮，3 列模板会把关闭挤出去被裁。
+     flex 下标题吃满中间、按钮自然靠右，任意按钮数都不溢出。 */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.peek-head .kind {
+  flex: 0 0 auto;
+}
+
+.peek-head .peek-title {
+  flex: 1 1 auto;
+}
+
+.peek-head .icon-btn {
+  flex: 0 0 auto;
+}
+
+.peek-title {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.peek-title strong,
+.peek-title span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.peek-title span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.peek-content {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 14px 16px;
+  overflow: auto;
+  color: var(--text);
+  font: 12.5px/1.65 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+}
+
+.peek-content.mono {
+  font: 12px/1.6 var(--mono);
+}
+
+/* 预览富文本：等宽 + 保留颜色 + 自适应底色（浅字深底/深字浅底），整块代码片段观感 */
+.peek-content.peek-rich {
+  font: 12.5px/1.62 var(--mono);
+  white-space: pre-wrap;
+}
+
+.peek-content.peek-rich.dark {
+  background: #1c1d21;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.peek-content.peek-rich.light {
+  background: #fbfbfa;
+  color: rgba(20, 22, 26, 0.88);
+}
+
+.peek-content.peek-rich * {
+  font-family: inherit !important;
+  background: transparent !important;
+}
+
+/* 预览里的高亮代码：等宽 + 保留换行，token 颜色由下方 hljs 主题给（随主题淡彩） */
+.peek-content.peek-code {
+  font: 12.5px/1.62 var(--mono);
+  white-space: pre-wrap;
+}
+
+/* 语法高亮 token 主题：用插件淡彩调色板（已随浅/深主题自适应），不引第三方固定配色文件。
+   纯文本来源的代码（终端等）据此上色；IDE 自带富文本(rtf/html)走 .rich-preview 原样颜色。 */
+.hljs-comment,
+.hljs-quote {
+  color: color-mix(in srgb, var(--text) 42%, transparent);
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-doctag,
+.hljs-meta .hljs-keyword {
+  color: var(--purple);
+}
+
+.hljs-built_in,
+.hljs-type,
+.hljs-title.class_,
+.hljs-class .hljs-title {
+  color: var(--cyan);
+}
+
+.hljs-string,
+.hljs-attr,
+.hljs-selector-attr,
+.hljs-selector-pseudo,
+.hljs-regexp,
+.hljs-addition {
+  color: var(--accent);
+}
+
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet {
+  color: var(--warning);
+}
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-section,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class {
+  color: var(--blue);
+}
+
+.hljs-variable,
+.hljs-template-variable,
+.hljs-attribute,
+.hljs-property,
+.hljs-params {
+  color: var(--rose);
+}
+
+.hljs-tag {
+  color: color-mix(in srgb, var(--text) 58%, transparent);
+}
+
+.hljs-meta {
+  color: color-mix(in srgb, var(--text) 46%, transparent);
+}
+
+.hljs-deletion {
+  color: var(--danger);
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 700;
+}
+
+.hljs-link {
+  color: var(--blue);
+  text-decoration: underline;
+}
+
+/* 预览里可编辑的文本框 */
+.peek-edit {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+}
+
+/* 图片卡：缩略图占满内容区，透明区透出棋盘格 */
+.thumb-wrap {
+  /* 绝对铺满内容区，严格受 card-body(overflow:hidden) 约束，绝不超出卡片 */
+  position: absolute;
+  inset: 0;
+  /* 用 flex 居中而非 grid：grid 会把带百分比 max 约束的 <img> 替换元素错误拉伸成铺满（竖图/方图被裁不居中）。
+     flex 居中下 max-width/height 正确等比收缩，大图 contain 居中、小图保持原尺寸不放大。 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    repeating-conic-gradient(color-mix(in srgb, var(--text) 7%, transparent) 0% 25%, transparent 0% 50%) 50% / 14px 14px;
+}
+
+/* 视频/媒体缩略图上的播放标记 */
+.play-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-row);
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  color: #fff;
+  font-size: 15px;
+  padding-left: 3px;
+  pointer-events: none;
+  box-shadow: 0 2px 10px var(--shadow-soft);
+}
+
+/* 颜色值卡：整卡铺纯色（色值在卡片下方信息条显示） */
+.color-fill {
+  position: absolute;
+  inset: 0;
+}
+
+/* 多选拖拽图：堆叠卡片 + 数量徽标（离屏渲染供 setDragImage 截图）*/
+.drag-ghost {
+  position: fixed;
+  top: -300px;
+  left: 0;
+  width: 64px;
+  height: 64px;
+  pointer-events: none;
+}
+
+.drag-card {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-row);
+  background: var(--surface-strong);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow: 0 6px 16px var(--shadow-soft);
+}
+
+.drag-card.c1 {
+  left: 8px;
+  top: 8px;
+}
+
+.drag-card.c2 {
+  left: 12px;
+  top: 4px;
+  transform: rotate(5deg);
+  opacity: 0.85;
+}
+
+.drag-card.c3 {
+  left: 4px;
+  top: 12px;
+  transform: rotate(-6deg);
+  opacity: 0.7;
+}
+
+.drag-count {
+  position: absolute;
+  right: 0;
+  top: 0;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-chip);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 11px/1 var(--mono);
+  box-shadow: 0 2px 6px var(--shadow-soft);
+}
+
+.thumb {
+  /* 等比完整显示、居中（contain）：绝不拉伸/裁切——瘦长图允许左右留白，宽图允许上下留白，看得清原貌。
+     大图据源像素判定不再误套 .natural（见 Timeline.tsx），所以横图会铺满宽度、不再出现四周大留白。 */
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* 缩略图本身比展示区小：按原尺寸居中、绝不放大（小图保持清晰，不被 cover 拉糊）。
+   用 object-fit:none 而非 contain——contain 会把小图放大填满，none 才真不缩放。 */
+.thumb.natural {
+  object-fit: none;
+}
+
+/* 大图预览（Space）：原图等比铺满预览面板 */
+.peek-image {
+  min-width: 0;
+  min-height: 0;
+  /* 同缩略图：flex 居中而非 grid，避免带百分比 max 约束的 <img> 在 grid 里被错误拉伸（竖图不居中被裁） */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 14px;
+}
+
+.peek-image img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+/* 右键上下文菜单 */
+/* 右键菜单：仿原生 macOS NSMenu —— vibrancy 玻璃底、紧凑行、系统强调色实心高亮 + 白字 */
+.ctxmenu {
+  position: fixed;
+  z-index: 50;
+  min-width: 200px;
+  /* 托盘只有 320 高，菜单项多时会超出窗口；floating-ui 的 size 中间件按可用空间写 inline 限高/限宽，
+     这里只兜底滚动：纵向超出内部滚动，横向超长标签省略号（见 .menu-item span），始终不被裁切 */
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  padding: 4px;
+  border: 0.5px solid color-mix(in srgb, var(--text) 12%, transparent);
+  border-radius: var(--radius-popover);
+  /* 原生菜单是 vibrancy：更透 + 强模糊饱和，玻璃感而非实底 */
+  background: color-mix(in srgb, var(--bg-top) 68%, transparent);
+  box-shadow: 0 10px 32px var(--shadow-soft), 0 0 0 0.5px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(42px) saturate(180%);
+  -webkit-backdrop-filter: blur(42px) saturate(180%);
+  font: 13px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif;
+}
+
+.ctxmenu-blocker {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background: transparent;
+}
+
+.ctxmenu::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 5px;
+  /* 内嵌圆角高亮（Sonoma 风格） */
+  font-size: 13px;
+  color: var(--text);
+  cursor: default;
+  /* 原生菜单用箭头光标，不是手型 */
+  white-space: nowrap;
+}
+
+/* 标签过长时省略号，避免限宽后被裁掉一截（快捷键 .mk 不收缩，始终可见） */
+.menu-item>span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 高亮 = 系统强调色实心 + 白字（AccentColor/AccentColorText 直接吃系统设置；带 macOS 蓝兜底） */
+.menu-item:hover {
+  background: #0a64f0;
+  background: AccentColor;
+  color: #fff;
+  color: AccentColorText;
+}
+
+.menu-item.danger {
+  color: var(--danger);
+}
+
+.menu-item.danger:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+.menu-item .mk {
+  flex: 0 0 auto;
+  font: 13px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  color: color-mix(in srgb, var(--text) 42%, transparent);
+}
+
+/* 高亮态快捷键跟随白字、压低透明度（原生观感） */
+.menu-item:hover .mk {
+  color: inherit;
+  opacity: 0.72;
+}
+
+.menu-sep {
+  height: 1px;
+  margin: 5px 8px;
+  background: color-mix(in srgb, var(--text) 11%, transparent);
+}
+
+/* 新建/重命名分组的轻量输入弹层 */
+.dlg-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--bg) 36%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.dlg {
+  width: min(320px, calc(100% - 40px));
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-popover);
+  background: var(--surface-strong);
+  box-shadow: 0 16px 42px var(--shadow-soft);
+}
+
+.dlg-title {
+  font-weight: 760;
+  font-size: 13px;
+}
+
+.dlg.confirm {
+  gap: 10px;
+}
+
+.dlg-message {
+  color: color-mix(in srgb, var(--text) 90%, transparent);
+  line-height: 1.45;
+}
+
+.dlg-detail {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.dlg-input {
+  height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  background: var(--fill);
+  color: var(--text);
+  outline: 0;
+}
+
+.dlg-input:focus {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+/* 自定义日历范围选择器 */
+.dlg.cal {
+  width: min(312px, calc(100% - 40px));
+  gap: 10px;
+}
+
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cal-title {
+  font-weight: 760;
+  font-size: 13px;
+}
+
+.cal-nav {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.cal-nav:hover {
+  color: var(--accent);
+  background: var(--soft-accent);
+}
+
+.cal-prev .ico {
+  transform: rotate(180deg);
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.cal-wd {
+  text-align: center;
+  color: var(--muted);
+  font-size: 10.5px;
+  padding: 2px 0;
+}
+
+.cal-day {
+  height: 32px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font: 12px/1 inherit;
+  cursor: pointer;
+  transition: background 100ms ease;
+}
+
+.cal-day.empty {
+  visibility: hidden;
+  cursor: default;
+}
+
+.cal-day:hover:not(.empty) {
+  background: var(--soft-accent);
+}
+
+.cal-day.today {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.cal-day.inrange {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border-radius: 0;
+}
+
+.cal-day.sel {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.cal-hint {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.dlg-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.dlg-btn {
+  height: 30px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  background: var(--fill);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.dlg-btn.primary {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+  background: var(--soft-accent);
+  font-weight: 700;
+}
+
+.dlg-btn.danger {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  background: var(--soft-danger);
+  font-weight: 700;
+}
+
+/* 分组配色：一排圆形色板 */
+.dlg-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.swatch:hover {
+  transform: scale(1.1);
+}
+
+.swatch.on {
+  border-color: var(--text);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--text) 30%, transparent);
+}
+
+/* ——— 共享图标内联包裹：居中、不挤压 ——— */
+.ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+/* 筛选按钮收进搜索框内部右侧：收起时只剩中间放大镜，展开后才露出；无边框小图标钮 */
+.filter-btn {
+  flex: 0 0 auto;
+  display: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  place-items: center;
+  transition: color 120ms ease, background 120ms ease;
+}
+
+.search:focus-within .filter-btn {
+  display: grid;
+}
+
+.filter-btn:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.filter-btn.on {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/* 面板（启动器）模式由启动器自带搜索，隐藏托盘专属筛选 token */
+.shell.panel .filter-tokens {
+  display: none;
+}
+
+/* 激活筛选 token 行 */
+.filter-tokens {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 320px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filter-tokens::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-token {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 5px 0 9px;
+  border-radius: var(--radius-chip);
+  background: var(--soft-accent);
+  color: var(--accent);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.filter-token .token-label {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.token-x {
+  appearance: none;
+  border: 0;
+  padding: 2px;
+  display: inline-flex;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-chip);
+  opacity: 0.7;
+  transition: opacity 120ms ease, background 120ms ease;
+}
+
+.token-x:hover {
+  opacity: 1;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* ——— 关键词筛选建议下拉 ——— */
+.suggest {
+  position: fixed;
+  z-index: 55;
+  min-width: 200px;
+  max-height: 252px;
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid var(--line);
+  scrollbar-width: none;
+  border-radius: var(--radius-popover);
+  background: var(--surface-strong);
+  box-shadow: 0 10px 30px var(--shadow-soft);
+  backdrop-filter: blur(18px);
+}
+
+.suggest::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.suggest-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: var(--radius-chip);
+  color: var(--text);
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.suggest-item.on {
+  background: var(--soft-accent);
+  color: var(--accent);
+}
+
+.suggest-dim {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.suggest-val {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.suggest-app {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-icon);
+  object-fit: cover;
+}
+
+/* ——— 筛选面板：四维度横排成列，宽而矮，浮在头部下方、不压住列表 ——— */
+/* 用 flex 而非 grid：grid auto-flow 的隐式行高=内容高，max-height 只裁不滚，列内 overflow 失效；
+   flex 行 + align-items:stretch 让每列拉到面板高度，列表才能各自滚动（应用很多时不溢出托盘）。 */
+.filter-panel {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  max-width: calc(100vw - 20px);
+  max-height: calc(100vh - 66px);
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-popover);
+  background: var(--surface-strong);
+  box-shadow: 0 12px 34px var(--shadow-soft);
+  backdrop-filter: blur(18px);
+}
+
+.fcol {
+  flex: 1 1 0;
+  min-width: 150px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fcol+.fcol {
+  border-left: 1px solid var(--line);
+  padding-left: 4px;
+}
+
+.fcol-title {
+  padding: 3px 8px 6px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.fcol-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  scrollbar-width: none;
+}
+
+.fcol-list::-webkit-scrollbar {
+  display: none;
+}
+
+.fcol-empty {
+  padding: 6px 8px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.frow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-chip);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.frow:hover {
+  background: var(--soft-accent);
+  color: var(--accent);
+}
+
+.frow.on {
+  color: var(--accent);
+}
+
+.frow-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.frow-check {
+  margin-left: auto;
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+.frow-app {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-icon);
+  object-fit: cover;
+}
+
+.frow .chip-dot {
+  flex: 0 0 auto;
+}
+
+.menu-label {
+  padding: 6px 9px 3px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* 勾选项：仅强调文字色；hover 高亮时回到白字（避免强调色字撞强调色底） */
+.menu-item.checked {
+  color: var(--accent);
+}
+
+.menu-item.checked:hover {
+  color: #fff;
+  color: AccentColorText;
+}
+
+.mi-left {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mi-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mi-app {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-icon);
+  object-fit: cover;
+}
+
+@media (max-width: 720px) {
+  .top-center {
+    max-width: calc(100% - 90px);
+  }
+}
